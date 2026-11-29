@@ -34,7 +34,7 @@
           <StackPanel DockPanel.Dock="Top">
             <StackPanel Orientation="Horizontal" Margin="6,0,0,0">
               <Image Source="{StaticResource SwordMark}" Width="13" Height="42" VerticalAlignment="Center"/>
-              <TextBlock FontWeight="Bold" FontSize="22" Foreground="{StaticResource SideText}" VerticalAlignment="Center" Margin="10,0,0,1"><Run Text="Timeless "/><Run Text="Aether" Foreground="{StaticResource Gold}"/></TextBlock>
+              <TextBlock FontWeight="Bold" FontSize="17" Foreground="{StaticResource SideText}" VerticalAlignment="Center" Margin="8,0,0,1"><Run Text="Timeless "/><Run Text="Aether" Foreground="{StaticResource Gold}"/></TextBlock>
             </StackPanel>
             <StackPanel x:Name="NavPanel" Margin="0,16,0,0">
               <RadioButton x:Name="NavHome" Style="{StaticResource Nav}" GroupName="Nav" IsChecked="True" Checked="NavChanged" Tag="&#xE80F;" BorderBrush="{StaticResource SideText}"/>
