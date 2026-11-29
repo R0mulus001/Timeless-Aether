@@ -645,7 +645,7 @@ def bundled_mingw():
                        if not os.path.isfile(os.path.join(here, "bin", n))]
             fail("Files of ReLink's own compiler are missing (%s in %s). Your antivirus most likely removed them "
                  "(a false alarm on unsigned programs): restore them from its quarantine or allow the ReLink folder, "
-                 "then run ReLink-Setup.exe again and install. Visual Studio is not needed."
+                 "then run TimelessAether-Setup.exe again and install. Visual Studio is not needed."
                  % (", ".join(missing) or "bin", os.path.join(here, "bin")))
     return os.environ.get("RELINK_MINGW", "")
 
@@ -657,7 +657,7 @@ def check_mingw():
     cc = toolchain.find("clang")   # (RELINK_MINGW's, else the one toolchain.py finds: the same as the build uses)
     if not os.path.isfile(cc):   # (RELINK_MINGW set to a folder without the compiler: said here, not as a silent SystemExit)
         fail("ReLink's own compiler was not found at %s. Set RELINK_MINGW to an llvm-mingw folder, or run "
-             "ReLink-Setup.exe again from a folder your antivirus allows." % cc)
+             "TimelessAether-Setup.exe again from a folder your antivirus allows." % cc)
     with tempfile.TemporaryDirectory() as d:
         src = os.path.join(d, "t.c")
         with open(src, "w") as f:
@@ -1652,11 +1652,14 @@ def main(a=None):
     # (Windows) ReLink.exe in the folder is the game's launcher: the small setup, which opens the installed launcher for this
     # folder (Play, the settings, and Update when a newer release is out: launcher/setup/setup.c launch mode), or starts the game
     # when no launcher is installed. The game (relink-game.exe) and its DLLs are in bin\; its files (image.bin, romfs, saves,
-    # settings, caches) stay in the folder (host/hos_paths.h). Without the setup (a development build) relink-game.exe is in the folder
+    # settings, caches) stay in the folder (host/hos_paths.h). Without the setup (a development build) TimelessAether-Game.exe is in the folder
     staged = []
     # (Linux) the same launcher, as a script, when this is a packaged builder (the AppImage sets RELINK_TOOLS). A source
     # checkout leaves relink in the folder, as a development build on Windows does when the setup exe is not beside it
-    launcher = os.path.join(os.path.dirname(os.path.abspath(ROOT)), "ReLink-Setup.exe")
+    # (Timeless Aether 0.1.1: the package's setup is TimelessAether-Setup.exe; ReLink-Setup.exe in a package before it)
+    launcher = os.path.join(os.path.dirname(os.path.abspath(ROOT)), "TimelessAether-Setup.exe")
+    if not os.path.isfile(launcher):
+        launcher = os.path.join(os.path.dirname(os.path.abspath(ROOT)), "ReLink-Setup.exe")
     if LINUX:
         script = os.path.join(ROOT, "builder", "linux", "relink-folder")
         launcher = script if os.environ.get("RELINK_TOOLS") and os.path.isfile(script) else None

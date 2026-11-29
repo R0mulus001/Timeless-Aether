@@ -791,7 +791,7 @@ public partial class MainWindow
         else ShowInstall();
     }
 
-    /// The setup (ReLink-Setup.exe beside this app) checks every part against its checksum and downloads the missing ones
+    /// The setup (TimelessAether-Setup.exe beside this app) checks every part against its checksum and downloads the missing ones
     void Repair(object sender, RoutedEventArgs e)
     {
         var setup = Path.Combine(AppContext.BaseDirectory, "TimelessAether-Setup.exe");

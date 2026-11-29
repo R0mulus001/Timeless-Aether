@@ -7,7 +7,7 @@ using static TimelessAether.Texts;
 
 namespace TimelessAether;
 
-/// Updates. A release holds the small setup (ReLink-Setup.exe) and the list of parts it reads (relink-setup.txt). The setup
+/// Updates. A release holds the small setup (TimelessAether-Setup.exe) and the list of parts it reads (timeless-aether-setup.txt). The setup
 /// downloads only the parts that changed since the version installed, checks them, and starts the new launcher with the
 /// arguments it was given; the launcher then builds the game folder again from the game files the folder keeps
 /// (nx2/make_game.py --update), compiling only what changed.
