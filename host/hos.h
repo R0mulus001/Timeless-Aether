@@ -51,7 +51,7 @@ extern const char hos_main_build_id[];                 /* (gen/hos_image.c: main
 /* (oot-recomp) MKW's own hooks at fixed guest addresses (its frame pacer in nvn_native.c / nn_vi.c, its idle loop in
    hos_thread.c) run only when the lifted main is Mario Kart World's: any other game has other code there */
 int hos_game_is_mkw(void);
-#define HOS_GAME_TITLE "Project ReLink"
+#define HOS_GAME_TITLE "Timeless Aether"
 /* Used-memory answers with HOS_MEMINFO_MAPPED=1 include the heap and pages
    mapped through AllocateMemoryPages; legacy_heap preserves each old answer. */
 uint64_t hos_reported_used_memory(uint64_t base, int legacy_heap);

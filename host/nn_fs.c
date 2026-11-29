@@ -76,13 +76,13 @@ static void mount(const char *name, const char *root, int writable) {
             hos_log("fs: RomFS resource table %s (%lu bytes)", fd.cFileName, (unsigned long)fd.nFileSizeLow);
             if (found == 2) {
                 hos_log("fs: that is not the supported version's (%s): the game files are from another version", expected);
-                snprintf(text, sizeof text, "The game files in %s are from another version of the game (%s; ReLink supports the "
+                snprintf(text, sizeof text, "The game files in %s are from another version of the game (%s; Timeless Aether supports the "
                          "one with %s), and the game may close or misbehave.\n\nInstall again from a dump of the game with its "
                          "update applied, its romfs and exefs from the same dump.", root, fd.cFileName, expected);
             }
         }
         if (text[0] && !getenv("HOS_HEADLESS"))
-            MessageBoxA(NULL, text, "Project ReLink: game files", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
+            MessageBoxA(NULL, text, "Timeless Aether: game files", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
     }
 #endif
 }

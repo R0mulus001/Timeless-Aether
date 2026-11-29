@@ -1160,7 +1160,7 @@ void disk_init() {
             const bool taken = fd >= 0 && flock(fd, LOCK_EX | LOCK_NB) != 0;
 #endif
             if (taken) {
-                logf("vk: program cache %s: another ReLink is using it: this one runs without it", path.c_str());
+                logf("vk: program cache %s: another Timeless Aether is using it: this one runs without it", path.c_str());
                 return;
             }
         }

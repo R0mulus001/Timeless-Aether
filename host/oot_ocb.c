@@ -59,7 +59,7 @@ uint64_t hos_oot_ocb_hold(Ctx *c, uint64_t mgr, uint64_t pick) {
     static int rule = -1;
     if (rule < 0) {
         rule = !getenv("HOS_OCB_RULE") || atoi(getenv("HOS_OCB_RULE")) != 0;
-        if (!rule) hos_log("ocb: ReLink-R 0.0.5's rule (HOS_OCB_RULE=0): every new pick waits HOS_OCB_HOLD_MS (2000 by default)");
+        if (!rule) hos_log("ocb: Timeless Aether 0.0.5's rule (HOS_OCB_RULE=0): every new pick waits HOS_OCB_HOLD_MS (2000 by default)");
     }
     if (!rule) return hos_oot_ocb_pick(c, mgr, pick);
     static uint64_t last_mgr, held_name, left_name, cand_name;

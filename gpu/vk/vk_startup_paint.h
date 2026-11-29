@@ -440,11 +440,11 @@ inline void paint_startup_view(HDC dc, uint32_t w, uint32_t h, int pct, const St
     int at = (int)X(52);
     const int name_base = (int)Y(43);
     SetTextColor(dc, RGB(0xEE, 0xEB, 0xFA));
-    TextOutA(dc, at, name_base, "ReLink", 6);
-    at += text_w(dc, "ReLink");
+    TextOutA(dc, at, name_base, "Timeless", 8);   // (Timeless Aether 0.1.1: "Aether" gold, as -R was)
+    at += text_w(dc, "Timeless ");
     SetTextColor(dc, RGB(0xE2, 0xBE, 0x5A));
-    TextOutA(dc, at, name_base, "-R", 2);
-    at += text_w(dc, "-R");
+    TextOutA(dc, at, name_base, "Aether", 6);
+    at += text_w(dc, "Aether");
     if (!v.version.empty()) {
         SelectObject(dc, ver_f);
         SetTextColor(dc, RGB(0x8F, 0x89, 0xB8));

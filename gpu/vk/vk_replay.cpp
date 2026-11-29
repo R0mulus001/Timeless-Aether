@@ -2429,13 +2429,13 @@ const uint8_t* replay_handle(VkCommandBuffer& cmd, const uint8_t* h, bool may_st
              "after %.2f ms, %.2f ms recorded in all (the longest segment %.2f ms), the last done at %.2f ms, the submits %.2f ms, "
              "%.2f ms here after", setup_ms / 240, wake_ms / 240, rec_sum_ms / 240, rec_max_ms / 240, last_ms / 240, submit_ms / 240,
              tail_ms / 240);
-        logf("vk: parallel replay, the part before the threads (ReLink-R 0.0.14): the mirrors' pre-sync %.2f ms, the part "
+        logf("vk: parallel replay, the part before the threads (Timeless Aether 0.0.14): the mirrors' pre-sync %.2f ms, the part "
              "before's submit %.2f ms, the rest %.2f ms (a command buffer)", presync_ms / 240, presubmit_ms / 240,
              (setup_ms - presync_ms - presubmit_ms) / 240);
         {
             double pools, clean, walked, dirty, clean_ms, dirty_ms;
             memory_presync_stats(&pools, &clean, &walked, &dirty, &clean_ms, &dirty_ms);
-            logf("vk: parallel replay, the mirrors' pre-sync (ReLink-R 0.0.14): %.1f pools synced, %.1f of them with no dirty page "
+            logf("vk: parallel replay, the mirrors' pre-sync (Timeless Aether 0.0.14): %.1f pools synced, %.1f of them with no dirty page "
                  "(%.2f ms), the others %.2f ms; %.0f pages walked in all syncs, %.0f dirty (a command buffer)", pools / 240,
                  clean / 240, clean_ms / 240, dirty_ms / 240, walked / 240, dirty / 240);
         }

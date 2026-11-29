@@ -542,22 +542,22 @@ const char* hn_framegen(int v, int variant) {
 }
 /// (relink, 0.7.9.3) The Frame generator row (opts.fg_kind): ReLink's own frames, or NVIDIA DLSS Frame Generation's
 const char* tx_fg_kind(int v) {
-    if (!dlssg_choosable()) return "ReLink";
-    return v == 1 ? "NVIDIA DLSS" : "ReLink";
+    if (!dlssg_choosable()) return "Built-in";
+    return v == 1 ? "NVIDIA DLSS" : "Built-in";
 }
 /// The value chosen; variant 1: DLSS Frame Generation cannot run here (why); variant 2: it waits for an upscaler of ours
 const char* hn_fg_kind(int v, int variant) {
     static const char* const why[DLSSG_WHY_COUNT] = {
-        nullptr, nullptr, "This build has no NVIDIA DLSS: ReLink makes the frames.",
-        "NVIDIA DLSS Frame Generation needs an RTX 40 series GPU or later: ReLink makes the frames.",
-        "NVIDIA DLSS Frame Generation needs a newer NVIDIA driver: ReLink makes the frames.",
+        nullptr, nullptr, "This build has no NVIDIA DLSS: Timeless Aether makes the frames.",
+        "NVIDIA DLSS Frame Generation needs an RTX 40 series GPU or later: Timeless Aether makes the frames.",
+        "NVIDIA DLSS Frame Generation needs a newer NVIDIA driver: Timeless Aether makes the frames.",
         "NVIDIA's frame generation runtime (nvngx_dlssg.dll) was not found: turn NVIDIA DLSS on again in the launcher.",
-        "NVIDIA DLSS Frame Generation failed in this session: ReLink makes the frames until a restart."};
+        "NVIDIA DLSS Frame Generation failed in this session: Timeless Aether makes the frames until a restart."};
     static const char* const t[] = {
-        "ReLink's own frames, from the game's last two pictures: any GPU.",
+        "Timeless Aether's own frames, from the game's last two pictures: any GPU.",
         "NVIDIA's frames, from the depth and motion DLSS, DLAA or FSR is given: fewer artifacts. RTX 40 series and later.",
     };
-    static const char* const needs = "Works with DLSS, DLAA or FSR as the Upscaler: with the game's own, ReLink makes the frames.";
+    static const char* const needs = "Works with DLSS, DLAA or FSR as the Upscaler: with the game's own, Timeless Aether makes the frames.";
     if (variant < 0) {
         const DlssgWhy w = dlssg_why();
         variant = w != DLSSG_OK && w != DLSSG_UNKNOWN ? 1 : v == 1 && (upscaler() == 0 || upscaler() == ur::NONE) ? 2 : 0;
@@ -640,9 +640,9 @@ const char* tx_button_prompts(int v) {
     return t[std::clamp(v, 0, 4)];
 }
 MENU_HINTS(hn_button_prompts, 0, "The game's own: the Switch's letters.",
-           "A, B, X, Y, LB, RB, LT, RT, Menu and View, drawn by ReLink, the faded letters around the HUD's action button "
+           "A, B, X, Y, LB, RB, LT, RT, Menu and View, drawn by Timeless Aether, the faded letters around the HUD's action button "
            "too. The ocarina's notes keep the Switch's.",
-           "Cross, circle, square, triangle, L1, R1, L2, R2, Options and Create, drawn by ReLink, the faded letters around "
+           "Cross, circle, square, triangle, L1, R1, L2, R2, Options and Create, drawn by Timeless Aether, the faded letters around "
            "the HUD's action button too. The ocarina's notes keep the Switch's.",
            "The key or mouse button bound to each button on the Controls page, in texts, hints and menus (Kenney's key "
            "pictures). The HUD's faded letters and the ocarina's notes keep the Switch's.",
@@ -685,7 +685,7 @@ Row rows[] = {
      "Makes frames between the game's own, for smoother motion, at a little input delay. Fast motion or camera cuts can "
      "show artifacts.", hn_framegen},
     {TAB_GRAPHICS, "Frame generator", &opts.fg_kind, 0, 1, 1, tx_fg_kind,   // (relink, 0.7.9.3: vk_dlss.cpp dlssg_generate)
-     "What makes the frames between the game's: ReLink, or NVIDIA DLSS Frame Generation.", hn_fg_kind, false, true},
+     "What makes the frames between the game's: Timeless Aether, or NVIDIA DLSS Frame Generation.", hn_fg_kind, false, true},
     {TAB_GRAPHICS, "Frame pacing", &opts.pace, 0, 1, 1, tx_onoff, "When each frame is shown.", hn_pace},
     {TAB_GRAPHICS, "V-Sync", &opts.vsync, 0, 1, 1, tx_onoff,   // (relink: vk_main.cpp make_swapchain)
      "Shows each frame in step with the display's refresh, so the picture never tears. Applies at once.", hn_vsync, false, true},
@@ -792,7 +792,7 @@ Row rows[] = {
     {TAB_CONTROLS, "Controls", nullptr, 0, 0, 0, nullptr,   // (relink: opens its page)
      "Which gamepad button and which keys press each of the Switch's buttons."},
     {TAB_CONTROLS, "Keyboard & mouse map", nullptr, 0, 0, 0, nullptr,   // (ReLink-R 0.0.15: the Controls page's map view)
-     "Your keyboard and mouse as a picture: which key or mouse button presses each of the Switch's buttons, and ReLink-R's own keys."},
+     "Your keyboard and mouse as a picture: which key or mouse button presses each of the Switch's buttons, and Timeless Aether's own keys."},
     {TAB_GAMEPLAY, "Quit game", nullptr, 0, 0, 0, nullptr,   // (relink, issue 32: asks first, then closes the game)
      "Closes the game, as closing its window does. Your settings are kept; progress since your last save is not."},
     {TAB_GAMEPLAY, "Cheats", nullptr, 0, 0, 0, nullptr,
@@ -1925,9 +1925,9 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
         HGDIOBJ was = SelectObject(dc, nf);
         SetTextAlign(dc, TA_LEFT | TA_BASELINE);
         SetTextColor(dc, kInk);
-        TextOutA(dc, P(30), P(16), "ReLink", 6);
+        TextOutA(dc, P(30), P(16), "Timeless", 8);   // (Timeless Aether 0.1.1: "Timeless" in ink, "Aether" gold, as ReLink and -R were)
         SetTextColor(dc, kYellow);
-        TextOutA(dc, P(30) + text_w(dc, "ReLink"), P(16), "-R", 2);
+        TextOutA(dc, P(30) + text_w(dc, "Timeless "), P(16), "Aether", 6);
         SetTextAlign(dc, TA_LEFT | TA_TOP);
         SelectObject(dc, was), DeleteObject(nf);
     }
@@ -2940,7 +2940,7 @@ COLORREF kbm_colour(int g) {   // (ReLink-R's night palette; 6: ReLink-R's own k
     return kYellow;
 }
 bool kbm_dark_text(int g) { return g == 1 || g == 4 || g == 6; }
-const char* const kKbmGroupName[7] = {"Face buttons", "Shoulders", "Plus, Minus, sticks", "D-pad", "Move", "Camera", "ReLink-R keys"};
+const char* const kKbmGroupName[7] = {"Face buttons", "Shoulders", "Plus, Minus, sticks", "D-pad", "Move", "Camera", "Timeless Aether keys"};
 /// What each key and mouse button does now: the controls bound to it (their index) and ReLink-R's own keys (their word)
 struct KbmUse { std::vector<int> controls; std::string own; };
 std::map<int, KbmUse> kbm_uses() {
