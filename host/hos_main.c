@@ -1506,7 +1506,7 @@ static int game_main(int argc, char **argv) {
             if (freopen(path, "w", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
         }
     }
-    hos_log("Project ReLink %s", RELINK_VERSION);   /* (the log's first line: which build a report comes from) */
+    hos_log("Timeless Aether %s", RELINK_VERSION);   /* (the log's first line: which build a report comes from) */
     if (relink_env_note[0]) hos_log("%s", relink_env_note);
     const char *image = NULL;
     for (int i = 1; i < argc; i++) {

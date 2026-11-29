@@ -32,7 +32,7 @@ import sys
 NUM = r"(-?[0-9]+(?:\.[0-9]+)?)"
 
 # ---- line patterns --------------------------------------------------------------------------------------------------
-RE_VERSION = re.compile(r"\] (?:Project ReLink|hookshot) (v[^ ]+) \(source ([0-9a-f]+)\)")
+RE_VERSION = re.compile(r"\] (?:Timeless Aether|Project ReLink|hookshot) (v[^ ]+) \(source ([0-9a-f]+)\)")
 RE_ENV = re.compile(r"\] env: (.*)")
 RE_MAP = re.compile(r"\] oot: map (?:now )?([A-Za-z0-9_]+)")
 RE_UPSCALE = re.compile(r"\] vk: (NVIDIA DLSS|NVIDIA DLAA|AMD FSR native AA|AMD FSR|[A-Za-z0-9 ]+?) draws OoT's upscale: ([0-9]+x[0-9]+) -> ")
