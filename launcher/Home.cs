@@ -6,9 +6,9 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
-using static ReLink.Texts;
+using static TimelessAether.Texts;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// Home: the game's settings (Settings.cs: the game's own options file, shared with its in-game menu), what the game needs
 /// (written on the staff), and the game itself.
@@ -131,12 +131,12 @@ public partial class MainWindow
         lang.Children.Add(LanguageBox);
         RowsGame.Children.Add(new Border { Style = St("Row"), Child = lang });
         UiLanguageGroup = ChoiceRow(RowsGame, L("Langue du lanceur", "Launcher language"),
-                  L("Le changement se voit à la prochaine ouverture de ReLink.", "The change shows the next time ReLink opens."),
+                  L("Le changement se voit à la prochaine ouverture de Timeless Aether.", "The change shows the next time Timeless Aether opens."),
                   "UiLanguage", (0, "English"), (1, "Français"));
         ThemeGroup = ChoiceRow(RowsGame, L("Apparence du lanceur", "Launcher look"),
                   L("Le menu en jeu (Insert ou F1) la suit aussi. Le lanceur change à sa prochaine ouverture.", "The in-game menu (Insert or F1) follows it too. The launcher changes the next time it opens."),
                   "Theme", (0, L("Clair", "Light")), (1, L("Sombre", "Dark")));
-        ((FrameworkElement)((FrameworkElement)ThemeGroup.Parent).Parent).Visibility = Visibility.Collapsed;   // (ReLink-R: one look, its night)
+        ((FrameworkElement)((FrameworkElement)ThemeGroup.Parent).Parent).Visibility = Visibility.Collapsed;   // (Timeless Aether: one look, its night)
         SwitchRow(RowsGame, L("Son", "Sound"), null, out Audio, out _);
         SwitchRow(RowsGame, L("Profil portable", "Handheld profile"),
                   L("Les réglages graphiques du mode portable : plus léger, plus flou.", "The handheld mode's graphics settings: lighter, softer."), out Handheld, out _);
@@ -518,8 +518,8 @@ public partial class MainWindow
         var tools = Tools.Find();
         if (tools == null)
         {
-            MainNote.Text = L("Les outils de construction de ReLink sont introuvables : installez de nouveau ReLink.",
-                              "ReLink's build tools were not found: install ReLink again.");
+            MainNote.Text = L("Les outils de construction de Timeless Aether sont introuvables : installez de nouveau Timeless Aether.",
+                              "Timeless Aether's build tools were not found: install Timeless Aether again.");
             return;
         }
         Rebuild(tools, s.Folder, L("Reconstruction du jeu avec vos mods", "Building your game again with your mods"));

@@ -1,16 +1,16 @@
 # Publishing a release
 
-A release is what players install from: `ReLink-Setup.exe` and the list it reads, `relink-setup.txt`. Both are made by the
+A release is what players install from: `TimelessAether-Setup.exe` and the list it reads, `timeless-aether-setup.txt`. Both are made by the
 **Windows** workflow (`.github/workflows/windows.yml`) and attached to the tag's release; the parts the list names go to one
 release of their own, `builder-parts`. No game data is involved at any step.
 
 ## Each release
 
-1. Set the version in `launcher/ReLink.csproj` (`<Version>`), commit, and push to `main`. The workflow runs on every push and
-   leaves its files as an artifact (`ReLink-windows`): a failed run here is found before the tag.
+1. Set the version in `launcher/TimelessAether.csproj` (`<Version>`), commit, and push to `main`. The workflow runs on every push and
+   leaves its files as an artifact (`TimelessAether-windows`): a failed run here is found before the tag.
 2. Tag the commit `vX.Y.Z` and push the tag.
 3. The workflow builds the package again for the tag, uploads the new parts to `builder-parts`, and creates the release with
-   `ReLink-Setup.exe` and `relink-setup.txt`. A tag with `-rc` is a prerelease and never "latest".
+   `TimelessAether-Setup.exe` and `timeless-aether-setup.txt`. A tag with `-rc` is a prerelease and never "latest".
 
 Players' launchers then offer the update: they compare the game folder's version with the latest release's tag.
 
@@ -20,8 +20,8 @@ build takes it as it is when the key it works out is the same (`nx2/build.py` `v
 packages and compiler), and compiles its ~500 files itself otherwise (NVIDIA DLSS ticked, a CPU without AVX2). The build log says
 which: "the release's own build of it" or "compiled here".
 
-The release also gets `ProjectReLink-vX.Y.Z-Windows-x64.zip`: every part of `relink-setup.txt` in one zip, laid out as the
-setup installs them, with `recomplauncher.json` beside `ReLink.exe` (`scripts/release_parts.py zip`). RecompLauncher installs
+The release also gets `TimelessAether-vX.Y.Z-Windows-x64.zip`: every part of `timeless-aether-setup.txt` in one zip, laid out as the
+setup installs them, with `recomplauncher.json` beside `TimelessAether.exe` (`scripts/release_parts.py zip`). RecompLauncher installs
 from it, runs `nx2/make_game.py --game <your copy> --out <its folder>\game --progress-lines` as its setup step and starts
 `game\bin\relink-game.exe`. Keep `recomplauncher.json` in step when a key of `relink_options.ini` changes; check it against
 https://recomplauncher.com/schema/recomplauncher.json.
@@ -80,7 +80,7 @@ tag starts from it. The workflow's "Play profile" step prints what the profile g
 
 ## Checking a release before it is the latest
 
-`ReLink-Setup.exe` reads two environment variables, for tests:
+`TimelessAether-Setup.exe` reads two environment variables, for tests:
 
 - `RELINK_SETUP_LIST=<url>`: another list than the latest release's.
 - `RELINK_SETUP_BASE=<folder>`: install there instead of `%LOCALAPPDATA%\ReLink`.

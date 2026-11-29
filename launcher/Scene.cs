@@ -4,9 +4,9 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace ReLink;
+namespace TimelessAether;
 
-/// (ReLink-R: the violet night and the sword, below) The sky and the hills behind the window, upstream. They follow the player's clock, as the game's own day does: night, dawn, day and
+/// (Timeless Aether: the violet night and the sword, below) The sky and the hills behind the window, upstream. They follow the player's clock, as the game's own day does: night, dawn, day and
 /// dusk, with the sun or the moon as high as the hour puts it. The top of the sky stays dark at every hour: the title is read
 /// there. (RELINK_HOUR=13.5 sets the hour, for tests)
 static class Scene
@@ -51,7 +51,7 @@ static class Scene
         return (Keys[0].Top, Keys[0].Low);
     }
 
-    /// (ReLink-R) The violet night behind the window at every hour: stars twinkling, a violet light, and the sword standing in its
+    /// (Timeless Aether) The violet night behind the window at every hour: stars twinkling, a violet light, and the sword standing in its
     /// stone pedestal, where the sun or the moon was. The hour still sets how much of the light there is, a little
     public static void Draw(Canvas canvas, double w, double h, double hour)
     {
@@ -63,7 +63,7 @@ static class Scene
         sky.GradientStops.Add(new GradientStop(C("161335"), 1));
         canvas.Children.Add(new Rectangle { Width = w, Height = h, Fill = sky });
 
-        const double x = 719, slot = 208;   // (ReLink-R: the sword over Play, on its axis: Play is 210 wide, 20 from the right of the 844 sky, 18 from its bottom; the pedestal's step, 208 wide, ends 12 above it)
+        const double x = 719, slot = 208;   // (Timeless Aether: the sword over Play, on its axis: Play is 210 wide, 20 from the right of the 844 sky, 18 from its bottom; the pedestal's step, 208 wide, ends 12 above it)
         var halo = new RadialGradientBrush { GradientOrigin = new(0.5, 0.5), Center = new(0.5, 0.5), RadiusX = 0.5, RadiusY = 0.5 };
         halo.GradientStops.Add(new GradientStop(Color.FromArgb(0x70, 0x5A, 0x48, 0xD8), 0));
         halo.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, 0x5A, 0x48, 0xD8), 1));
@@ -79,7 +79,7 @@ static class Scene
             var gold = rnd.NextDouble() < 0.22;
             var star = new Ellipse { Width = size, Height = size, Fill = new SolidColorBrush(gold ? C("F6E3A6") : C("DCD6FF")), Opacity = 0.3 + rnd.NextDouble() * 0.6 };
             var (sx, sy) = (rnd.NextDouble() * w, 6 + rnd.NextDouble() * 260);
-            // (ReLink-R 0.0.3: none over the words, the title at the top left and the staff under it: they would read as specks
+            // (Timeless Aether 0.0.3: none over the words, the title at the top left and the staff under it: they would read as specks
             // in the letters. The draws stay the same, so the other stars keep their places)
             if (sx < 470 && (sy < 96 || sy > 166)) star.Visibility = Visibility.Collapsed;
             Canvas.SetLeft(star, sx);
@@ -125,7 +125,7 @@ static class Scene
         var sword = new Canvas { Clip = new RectangleGeometry(new System.Windows.Rect(x - 40, 0, 80, slot)) };
         var t = slot - 120;   // (the pommel's top: half the blade out)
         void Part(string d, string hex) => sword.Children.Add(new Path { Data = Geometry.Parse(d), Fill = new SolidColorBrush(C(hex)) });
-        // (ReLink-R 0.0.3: each part starts a little under the one before, so no hairline of the sky shows between the blade,
+        // (Timeless Aether 0.0.3: each part starts a little under the one before, so no hairline of the sky shows between the blade,
         // the guard, the grip and the pommel: the blade from under the guard, the grip from under the pommel to under the guard)
         Part($"M{x - 6},{t + 41} L{x + 6},{t + 41} L{x + 6},{t + 154} L{x},{t + 168} L{x - 6},{t + 154} Z", "C9D3EE");
         Part($"M{x},{t + 41} L{x + 6},{t + 41} L{x + 6},{t + 154} L{x},{t + 168} Z", "EEF2FF");

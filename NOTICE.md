@@ -3,7 +3,8 @@
 Project ReLink is free software under the GNU General Public License, version 3 or later (GPL-3.0-or-later); the license
 text is in `LICENSE`.
 
-ReLink-R (https://github.com/R0mulus001/ReLink-R) is a modified version of Project ReLink
+Timeless Aether (https://github.com/R0mulus001/Timeless-Aether; published as ReLink-R until 0.1.0) is a modified
+version of Project ReLink
 (https://github.com/pixl27/ProjectReLink) by pixl27, released under the same GPL-3.0-or-later. Its changes, made from
 20 November 2026 on, are listed in its git history; everything below about Project ReLink's own origins still applies.
 

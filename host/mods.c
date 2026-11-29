@@ -260,16 +260,16 @@ static void exefs_check(void) {
     if (n)
         snprintf(text, sizeof text, "The code patches (exefs) in the mods folder have changed since this game was built: %d patch "
                  "file%s there now (%s).\n\nReLink translates the game's code when it builds the game, so a code patch takes effect "
-                 "only once the game is built again: open ReLink and choose Build again on its first page (it builds with the "
+                 "only once the game is built again: open Timeless Aether and choose Build again on its first page (it builds with the "
                  "patches in the mods folder). The game starts now as it was built. RomFS mods work as they are.",
                  n, n == 1 ? "" : "s", names.text);
     else
         snprintf(text, sizeof text, "The code patches (exefs) this game was built with are no longer in the mods folder.\n\n"
-                 "ReLink translates the game's code when it builds the game, so the game keeps them until it is built again: "
-                 "open ReLink and choose Build again on its first page. The game starts now as it was built.");
+                 "Timeless Aether translates the game's code when it builds the game, so the game keeps them until it is built again: "
+                 "open Timeless Aether and choose Build again on its first page. The game starts now as it was built.");
     wchar_t wtext[2048];   /* (the mods' names are UTF-8) */
     if (MultiByteToWideChar(CP_UTF8, 0, text, -1, wtext, 2048))
-        MessageBoxW(NULL, wtext, L"Project ReLink: mods", MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND);
+        MessageBoxW(NULL, wtext, L"Timeless Aether: mods", MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND);
 #endif
 }
 

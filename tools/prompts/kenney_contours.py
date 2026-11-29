@@ -1,4 +1,4 @@
-"""(ReLink-R 0.0.14, a developer's tool: not run by a player's build) Kenney's keyboard and mouse glyphs as contours, for the
+"""(Timeless Aether 0.0.14, a developer's tool: not run by a player's build) Kenney's keyboard and mouse glyphs as contours, for the
 keyboard button prompts (nx2/button_glyphs.py, family "keyboard").
 
 A player's build has no font library (the builder's Python carries zstandard, numpy and the lifter's packages, not fontTools),
@@ -68,7 +68,7 @@ def main():
         gs[n].draw(pen)
         out[n] = (gs[n].width, [c for c in pen.contours if c])
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        f.write('"""(ReLink-R 0.0.14, made by tools/prompts/kenney_contours.py: do not edit) The outlines of Kenney\'s Input Prompts 1.5\n'
+        f.write('"""(Timeless Aether 0.0.14, made by tools/prompts/kenney_contours.py: do not edit) The outlines of Kenney\'s Input Prompts 1.5\n'
                 'Keyboard & Mouse glyphs (CC0: third_party/kenney_input_keyboard/License.txt) the keyboard button prompts use, as\n'
                 'nx2/button_glyphs.py contours: name -> (advance, [contour, ...]); a contour is a list of ("L", p0, p1) and\n'
                 '("C", p0, c1, c2, p3), in font units of UPEM."""\n')

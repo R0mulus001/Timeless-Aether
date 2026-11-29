@@ -5,7 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// One note on the staff: something that is ready or not (the game, the controller, the display), or one step of an install.
 /// Hollow while it waits, breathing while it is the step at work, gold when done.

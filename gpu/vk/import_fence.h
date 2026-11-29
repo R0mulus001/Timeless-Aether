@@ -1,5 +1,5 @@
 #pragma once
-// (ReLink-R 0.0.5, from Hookshot #3043 by jarynclouatre; GPL-3.0-or-later) A host-memory import does not cost a walk over the game's heap. The game's heap is one run of committed
+// (Timeless Aether 0.0.5, from Hookshot #3043 by jarynclouatre; GPL-3.0-or-later) A host-memory import does not cost a walk over the game's heap. The game's heap is one run of committed
 // read-write pages, 6.9 GB in OoT, and Windows answers a question about an address's region (VirtualQuery) by walking
 // page by page from that address to the end of the run of pages with the same state and protection. NVIDIA's
 // vkAllocateMemory for a host pointer pays that walk: an import in the heap's low 2 GB took a median 13-15 ms whatever

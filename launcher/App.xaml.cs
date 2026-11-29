@@ -1,4 +1,4 @@
-namespace ReLink;
+namespace TimelessAether;
 
 public partial class App : System.Windows.Application
 {

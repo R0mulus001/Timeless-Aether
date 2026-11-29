@@ -13,7 +13,7 @@ check that the whole lifted game closes over itself: any unresolved symbol fails
 Heavy: 44 chunks of ~25 MB, ~100-200 s and ~2-3.5 GB each at -O1. The PC is shared with games: run it when the
 machine is idle, and keep --jobs low otherwise.
 
---standalone builds work/sa/build/relink-game.exe instead: the standalone lift (work/sa/gen, `lift.py --standalone --write`)
+--standalone builds work/sa/build/TimelessAether-Game.exe instead: the standalone lift (work/sa/gen, `lift.py --standalone --write`)
 + the native runtime in host/ (TOTKPort's hos/, adapted). Objects are cached by their key in work/objcache, shared by
 both builds: the two lifts share their chunk boundaries, so every chunk without a hooked function is the same source
 and is not compiled twice.
@@ -61,7 +61,7 @@ PGO = os.environ.get("RX_PGO", "")
 LINUX = not toolchain.windows()   # (relink: RX_TARGET=windows on Linux builds the Windows game, with llvm-mingw)
 POSIX = os.path.join(kit.HERE, "..", "host", "posix")
 SYSROOT = os.environ.get("RELINK_SYSROOT", "")
-EXE = "relink" if LINUX else "relink-game.exe"
+EXE = "relink" if LINUX else "TimelessAether-Game.exe"   # (Timeless Aether 0.1.1; relink-game.exe before)
 VK_LIB = "relink_vk.so" if LINUX else "relink_vk.dll"
 
 
@@ -1193,7 +1193,7 @@ def main():
         subprocess.run([toolchain.lld_link(), "/lib", "/out:" + lib, "@" + rsp], check=True)
         print("wrote %s (%d objects, %d MB)" % (lib, len(objs), os.path.getsize(lib) >> 20))
     if a.standalone and not a.only and not vk_only and LINUX:
-        exe = os.path.join(out, EXE)   # (+ relink-game.map: crash offsets -> f_<guest address>)
+        exe = os.path.join(out, EXE)   # (+ TimelessAether-Game.map: crash offsets -> f_<guest address>)
         t = time.time()
         # (--export-dynamic-symbol: the window's state, which the Vulkan back end's own Win32 calls read by name)
         # The instrumented objects already contain the counters, and host/pgo_rt.c supplies the
@@ -1213,7 +1213,7 @@ def main():
             import shutil
             shutil.copyfile(sdl, os.path.join(out, "libSDL2-2.0.so.0"))
     elif a.standalone and not a.only and not vk_only:
-        exe = os.path.join(out, "relink-game.exe")   # (+ relink-game.map: crash offsets -> f_<guest address>)
+        exe = os.path.join(out, EXE)   # (+ TimelessAether-Game.map: crash offsets -> f_<guest address>)
         t = time.time()
         r = subprocess.run([cc] + toolchain.native_target() + toolchain.native_link() +
                            ["-o", exe, toolchain.link_opt("/map:" + exe[:-4] + ".map"), toolchain.link_opt("/stack:8388608"), "@" + rsp] + HOT_ORDER() + HOST_LIBS +

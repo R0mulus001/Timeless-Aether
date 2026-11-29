@@ -1,4 +1,4 @@
-// (ReLink-R 0.0.6, from Longshot 9027e7374 via HeyListen c9603f66) The indirect mesh draws' arguments in Vulkan's layout (vk_draw.cpp mesh_indirect_convert): where a draw's
+// (Timeless Aether 0.0.6, from Longshot 9027e7374 via HeyListen c9603f66) The indirect mesh draws' arguments in Vulkan's layout (vk_draw.cpp mesh_indirect_convert): where a draw's
 // {count, 1, 1} records go in the ring, and which draws after a barrier of the game's have theirs converted there all at once
 // (RX_VK_MESH_CONV=2, vk_replay.cpp NOP_BARRIER). No Vulkan here: HeyListen's tests/mesh_conv_test.cpp runs it on a model of the stream.
 //

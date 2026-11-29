@@ -1078,7 +1078,7 @@ static int sync_log(void) {   /* (the first 30000 calls; HOS_NVN_SYNC_LOG=<n>: f
    flashed as walls for a frame, we thought; measured, holding made them far more frequent (61 vs 0-9 in a 60 s drive):
    MKW writes some of a frame's data in place right after its submit, as the console's GPU has read it by then. Off by
    default; HOS_NVN_HOLD=1: held. */
-/* (ReLink-R 0.0.9, ported from HeyListen TICK-054, commit 4ae29eeb and its later fixes, GPL-3.0: Sacrappy/HeyListen)
+/* (Timeless Aether 0.0.9, ported from HeyListen TICK-054, commit 4ae29eeb and its later fixes, GPL-3.0: Sacrappy/HeyListen)
    HOS_NVN_HOLD=2, the default (=0: none held, as 0.0.8; =1: every submit held, as before): only the submits of threads other than
    the presenting one (OoT's main thread, two a frame) are held, and a host thread of their own replays them ~10 us later; the
    presenting thread replays any still held before its own next submit and its present, and whoever waits for them first (a
@@ -1110,7 +1110,7 @@ static void held_init(void) {
     if (!held_ready) { InitializeCriticalSection(&held_cs); InitializeCriticalSection(&flush_cs); held_ready = 1; }
     if (hold_on < 0) {
         const char *e = getenv("HOS_NVN_HOLD");
-        /* (ReLink-R 0.0.11) off by default again: on 0.0.10, with the held submits' thread doing the work (10779 of 10800 flushes),
+        /* (Timeless Aether 0.0.11) off by default again: on 0.0.10, with the held submits' thread doing the work (10779 of 10800 flushes),
            the Market went 37.8 -> 35.5 fps (median of the busy windows), memory sync 12.6 -> 15.3 ms, 124 frames over 40 ms, and the
            owner saw black patches (the capture taken after the game had written the next frame's data). HOS_NVN_HOLD=2: on */
         hold_on = e && *e ? atoi(e) : 0;
@@ -1229,7 +1229,7 @@ NV(nvnEventGetValue) {
         if (nowait && (c->x[30] == 0x805904a0 || c->x[30] == 0x80590530)) { RET(1); return; }
     }
     held_init();
-    if (hold_on == 2 && nheld) held_flush_why(HF_EVENT);   /* (ReLink-R 0.0.9, HeyListen TICK-054: a held submit may be what signals it) */
+    if (hold_on == 2 && nheld) held_flush_why(HF_EVENT);   /* (Timeless Aether 0.0.9, HeyListen TICK-054: a held submit may be what signals it) */
     uint32_t v = 0; nvn_gpu_read(((const nvn_event *)P(0))->gpu, &v, 4); RET(v);
     if (sync_log()) hos_log("nvn: EventGetValue %p = %u (lr %#llx)", P(0), v, (unsigned long long)c->x[30]);
 }
@@ -1270,7 +1270,7 @@ NV(nvnQueueBuilderSetQueueMemory) { QB(P(0))->mem = U64(1); QB(P(0))->mem_sz = U
 NV(nvnQueueInitialize) { nvn_queue *q = (nvn_queue *)P(0); q->magic = NVN_MAGIC('Q', 'U', 'E', 'U'); q->submits = 0; RET(1); }
 NV(nvnQueueFinalize) { ((nvn_queue *)P(0))->magic = 0; }
 NV(nvnQueueGetError) { if (P(1)) memset(P(1), 0, sizeof(NVNqueueErrorInfo)); RET(NVN_QUEUE_GET_ERROR_RESULT_GPU_NO_ERROR); }
-/* (ReLink-R 0.0.10) mode 2: the game's flush does not flush: the held submits' thread is on it (HeyListen's own line). 0.0.9 flushed here,
+/* (Timeless Aether 0.0.10) mode 2: the game's flush does not flush: the held submits' thread is on it (HeyListen's own line). 0.0.9 flushed here,
    and OoT's main thread flushes right after each of its submits: 25169 of 25200 flushes were the game's, on its main thread, which
    then waited under flush_cs for the presenting thread's whole replay (frames over 40 ms 0.7 -> 3.2 every 5 s, fps unchanged) */
 NV(nvnQueueFlush) { held_init(); if (hold_on != 2) held_flush_why(HF_FLUSH); }
@@ -2521,7 +2521,7 @@ NV(nvnQueuePresentTexture) {
     const int i = I(2);
     if (i < 0 || i >= o->ntex) die("present of window texture %d", i);
     held_init();
-    present_thread = hos_self();   /* (ReLink-R 0.0.9, HOS_NVN_HOLD=2: the presenting thread, whose submits are not held) */
+    present_thread = hos_self();   /* (Timeless Aether 0.0.9, HOS_NVN_HOLD=2: the presenting thread, whose submits are not held) */
     held_flush_why(HF_PRESENT);   /* (a present flushes the queue) */
     {
         const int away = hos_vcore_away();

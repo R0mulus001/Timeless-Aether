@@ -31,7 +31,7 @@
 #include "status_line.h"
 #include "vk_reflex.h"
 #include "vk_draw.h"
-#include "mesh_conv.h"   // (ReLink-R 0.0.6, RX_VK_MESH_CONV=2: the indirect mesh draws after a barrier of the game's, scanned there)
+#include "mesh_conv.h"   // (Timeless Aether 0.0.6, RX_VK_MESH_CONV=2: the indirect mesh draws after a barrier of the game's, scanned there)
 #include "vk_dump.h"
 #include "vk_gprof.h"
 #include "vk_framegen.h"
@@ -453,7 +453,7 @@ VkQueryPool ts_pool = VK_NULL_HANDLE;
 bool ts_pending[kRecordings];
 int64_t st_gpu_ns, st_gpu_max_ns;
 std::atomic<int64_t> gpu_ns_total{0};   // (st_gpu_ns for another thread: the detailed FPS counter's GPU time)
-// (ReLink-R 0.0.12, the 60 FPS plan's Phase 0; the idea and the log line's form from HeyListen 6d8add8e, TICK-053) The upload
+// (Timeless Aether 0.0.12, the 60 FPS plan's Phase 0; the idea and the log line's form from HeyListen 6d8add8e, TICK-053) The upload
 // command buffers' GPU time, and the queue's idle time: every recording's busy span on the GPU (its upload command buffer's
 // start, else its own, to its end), merged, and the gaps between them summed at each report (gpu_gaps_report): time the queue
 // had none of the recordings' work, because the CPU had not sent the next yet (or the present's blit, ~0.1 ms, ran). Merged
@@ -495,7 +495,7 @@ void gpu_time_collect(Recording& r) {
     std::lock_guard lk(ts_spans_mu);
     if (ts_spans.size() < 65536) ts_spans.push_back({start, end});
 }
-/// (ReLink-R 0.0.12) The queue's idle time since the last call: the busy spans merged, the gaps between them (and the gap from
+/// (Timeless Aether 0.0.12) The queue's idle time since the last call: the busy spans merged, the gaps between them (and the gap from
 /// the last call's end to the first) summed, in ns; longest: the longest gap; busy: the merged busy time
 void gpu_gaps_report(int64_t* idle, int64_t* longest, int64_t* busy) {
     *idle = *longest = *busy = 0;
@@ -539,7 +539,7 @@ void gpu_time_end(Recording& r) {
     vkCmdWriteTimestamp2(r.cmd, VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT, ts_pool, 2 * r.slot + 1);
     ts_pending[r.slot] = true;
 }
-/// (ReLink-R 0.0.12, RX_VK_GPU_GAPS) The recording's upload command buffer, just begun, takes its start timestamp (it resets
+/// (Timeless Aether 0.0.12, RX_VK_GPU_GAPS) The recording's upload command buffer, just begun, takes its start timestamp (it resets
 /// its own queries: it is not always sent); gpu_time_upload_end its end, before it is ended, when it is sent (sent: uploads)
 void gpu_time_upload_begin(Recording& r) {
     ts_up_begun[r.slot] = false;
@@ -769,7 +769,7 @@ Recording& begin_recording(uint64_t value) {
     checkpoint_note(r.upload, value, 'S', "its uploads, VERY FIRST command (before anything else in it)");
     checkpoint_note(r.cmd, value, 'S', "its draws, VERY FIRST command (before its timestamp reset)");
     gpu_time_begin(r);
-    gpu_time_upload_begin(r);   // (ReLink-R 0.0.12, RX_VK_GPU_GAPS)
+    gpu_time_upload_begin(r);   // (Timeless Aether 0.0.12, RX_VK_GPU_GAPS)
     gprof_begin_recording(r.slot, r.cmd, r.upload);
     r.value = value;
     value_seen[value & 255].store(value, std::memory_order_relaxed);   // (vk_value_is_mine)
@@ -787,7 +787,7 @@ void submit_recording(Recording& r, bool signal_value = true, uint64_t signal_at
     const bool uploads = texture_uploads_recorded();
     gprof_submitted(r.slot, uploads);
     gpu_time_end(r);
-    gpu_time_upload_end(r, uploads);   // (ReLink-R 0.0.12, RX_VK_GPU_GAPS)
+    gpu_time_upload_end(r, uploads);   // (Timeless Aether 0.0.12, RX_VK_GPU_GAPS)
     if (uploads) checkpoint_note(r.upload, r.value, 'F', "its uploads");
     checkpoint_note(r.cmd, r.value, 'F', "its draws and dispatches");
     vkEndCommandBuffer(r.upload);
@@ -1301,7 +1301,7 @@ bool buf_unchanged(int32_t stage, int32_t index, uint64_t addr, uint64_t size, i
     return stage == nstage && index == nindex && addr == naddr && size == nsize;
 }
 
-// (ReLink-R 0.0.6, from Longshot 9027e7374 via HeyListen c9603f66) RX_VK_MESH_CONV=2: the scans after the game's barriers, by why
+// (Timeless Aether 0.0.6, from Longshot 9027e7374 via HeyListen c9603f66) RX_VK_MESH_CONV=2: the scans after the game's barriers, by why
 // each ended (mesh_conv.h Stop), for the log's line every 120 frames
 std::atomic<int64_t> st_mc_stops[mesh_conv::kStops];
 thread_local const uint8_t* mesh_rescan_at = nullptr;   // (the op the last scan ended at, with mesh draws after it: replay())
@@ -1817,10 +1817,10 @@ void replay(VkCommandBuffer& cmd, NvnState& s, const uint8_t* p, const uint8_t* 
                 st_barrier_flags[bits]++;
             }
             end_pass(cmd);
-            game_barrier(cmd, payload<int32_t>(a, avail));   // (ReLink-R 0.0.7, RX_VK_GAME_BARRIERS: as strong as its flags ask)
-            mesh_conv_at_barrier(cmd, p + h.size, end);   // (ReLink-R 0.0.6, RX_VK_MESH_CONV=2)
+            game_barrier(cmd, payload<int32_t>(a, avail));   // (Timeless Aether 0.0.7, RX_VK_GAME_BARRIERS: as strong as its flags ask)
+            mesh_conv_at_barrier(cmd, p + h.size, end);   // (Timeless Aether 0.0.6, RX_VK_MESH_CONV=2)
             st_barriers++;
-            // (ReLink-R 0.0.13: upstream 0.7.9.4's mesh_convert_ahead here is not taken: RX_VK_MESH_CONV=2 just above does it, vk_draw.cpp)
+            // (Timeless Aether 0.0.13: upstream 0.7.9.4's mesh_convert_ahead here is not taken: RX_VK_MESH_CONV=2 just above does it, vk_draw.cpp)
             break;
         // ---- work ----
         case NOP_CLEAR_COLOR:
@@ -1923,7 +1923,7 @@ void replay(VkCommandBuffer& cmd, NvnState& s, const uint8_t* p, const uint8_t* 
                 maybe_split(cmd);
             }
         }
-        // (ReLink-R 0.0.6, RX_VK_MESH_CONV=2: the op that ended the last scan is recorded: the mesh draws after it, before the next
+        // (Timeless Aether 0.0.6, RX_VK_MESH_CONV=2: the op that ended the last scan is recorded: the mesh draws after it, before the next
         // barrier, converted here at once)
         if (!dry && p == mesh_rescan_at) mesh_conv_at_barrier(cmd, p + h.size, end);
         p += h.size;
@@ -2226,7 +2226,7 @@ const uint8_t* replay_handle(VkCommandBuffer& cmd, const uint8_t* h, bool may_st
     // (relink, 12/11: where a command buffer's time in segments goes: what is done here before the threads have anything,
     // how long the first takes to start, what they record, the submits, what follows)
     static double setup_ms, wake_ms, rec_sum_ms, rec_max_ms, last_ms, submit_ms, tail_ms;
-    static double presync_ms, presubmit_ms;   // (ReLink-R 0.0.14: of setup_ms, the mirrors' pre-sync and the part before's submit)
+    static double presync_ms, presubmit_ms;   // (Timeless Aether 0.0.14: of setup_ms, the mirrors' pre-sync and the part before's submit)
     const auto t_pre0 = std::chrono::steady_clock::now();
     const auto ms_since = [](std::chrono::steady_clock::time_point a, std::chrono::steady_clock::time_point b) {
         return std::chrono::duration<double, std::milli>(b - a).count();
@@ -2290,7 +2290,7 @@ const uint8_t* replay_handle(VkCommandBuffer& cmd, const uint8_t* h, bool may_st
         bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
         vkResetCommandPool(dev.device, j->r->upload_pool, 0);
         vkBeginCommandBuffer(j->r->upload, &bi);
-        gpu_time_upload_begin(*j->r);   // (ReLink-R 0.0.12, RX_VK_GPU_GAPS: the segment's uploads timed too)
+        gpu_time_upload_begin(*j->r);   // (Timeless Aether 0.0.12, RX_VK_GPU_GAPS: the segment's uploads timed too)
         j->g = seg[k];
         j->order = base + k;
         j->index = (int)k;
@@ -2346,7 +2346,7 @@ const uint8_t* replay_handle(VkCommandBuffer& cmd, const uint8_t* h, bool may_st
                 j->uploads = texture_uploads_recorded();
                 j->inits = texture_segment_end(j->index);   // (after its last new image)
                 texture_segment_worker(-1);
-                gpu_time_upload_end(*j->r, j->uploads);   // (ReLink-R 0.0.12, RX_VK_GPU_GAPS)
+                gpu_time_upload_end(*j->r, j->uploads);   // (Timeless Aether 0.0.12, RX_VK_GPU_GAPS)
                 vkEndCommandBuffer(j->r->upload);
                 gpu_time_end(*j->r);   // (relink: see begin_segment_recording)
                 host_read_barrier(c);
@@ -2429,13 +2429,13 @@ const uint8_t* replay_handle(VkCommandBuffer& cmd, const uint8_t* h, bool may_st
              "after %.2f ms, %.2f ms recorded in all (the longest segment %.2f ms), the last done at %.2f ms, the submits %.2f ms, "
              "%.2f ms here after", setup_ms / 240, wake_ms / 240, rec_sum_ms / 240, rec_max_ms / 240, last_ms / 240, submit_ms / 240,
              tail_ms / 240);
-        logf("vk: parallel replay, the part before the threads (ReLink-R 0.0.14): the mirrors' pre-sync %.2f ms, the part "
+        logf("vk: parallel replay, the part before the threads (Timeless Aether 0.0.14): the mirrors' pre-sync %.2f ms, the part "
              "before's submit %.2f ms, the rest %.2f ms (a command buffer)", presync_ms / 240, presubmit_ms / 240,
              (setup_ms - presync_ms - presubmit_ms) / 240);
         {
             double pools, clean, walked, dirty, clean_ms, dirty_ms;
             memory_presync_stats(&pools, &clean, &walked, &dirty, &clean_ms, &dirty_ms);
-            logf("vk: parallel replay, the mirrors' pre-sync (ReLink-R 0.0.14): %.1f pools synced, %.1f of them with no dirty page "
+            logf("vk: parallel replay, the mirrors' pre-sync (Timeless Aether 0.0.14): %.1f pools synced, %.1f of them with no dirty page "
                  "(%.2f ms), the others %.2f ms; %.0f pages walked in all syncs, %.0f dirty (a command buffer)", pools / 240,
                  clean / 240, clean_ms / 240, dirty_ms / 240, walked / 240, dirty / 240);
         }
@@ -2567,7 +2567,7 @@ void submit_memory_work(uint64_t value) {
     const auto m2 = std::chrono::steady_clock::now();
     memory_collect_written();
     const auto m3 = std::chrono::steady_clock::now();
-    {   // (ReLink-R 0.0.14, the frame-time spikes: a submit's memory work over 8 ms, by part and thread; 40 of them logged)
+    {   // (Timeless Aether 0.0.14, the frame-time spikes: a submit's memory work over 8 ms, by part and thread; 40 of them logged)
         const double tot = std::chrono::duration<double, std::milli>(m3 - m0).count();
         static std::atomic<int> slow_logged{0};
         if (tot >= 8.0 && presents_now >= 600 && slow_logged.fetch_add(1) < 40)
@@ -2822,7 +2822,7 @@ void resume_queue(uint64_t queue, bool forced) {
             q.handles.clear();
             const uint8_t* from = forced ? op_next(q.p) : q.p;
             (forced ? st_forced_waits : st_resumed)++;
-            if (forced) {   // (ReLink-R 0.0.15, RX_VK_LOG_FORCED=1: each wait gone past with the frame log's clock, prof_now)
+            if (forced) {   // (Timeless Aether 0.0.15, RX_VK_LOG_FORCED=1: each wait gone past with the frame log's clock, prof_now)
                 static const bool log_forced = getenv("RX_VK_LOG_FORCED") && atoi(getenv("RX_VK_LOG_FORCED")) != 0;
                 static int told_forced = 0;
                 if (log_forced && told_forced++ < 4000) {
@@ -3273,7 +3273,7 @@ void invalidate(uint64_t gpu, uint64_t size) {
             std::array<uint32_t, 4> w{};
             host->gpu_read(gpu, w.data(), 16);
             std::lock_guard lk(mu);
-            // (ReLink-R 0.0.15, RX_VK_METER_HOLD_PENDING, on by default; =0 as before) a zero is held only while the block has new sums
+            // (Timeless Aether 0.0.15, RX_VK_METER_HOLD_PENDING, on by default; =0 as before) a zero is held only while the block has new sums
             // on their way: a meter dispatch into it since its last read. With none, the zero is the block's true value (the game's own
             // store after its last read, as the console's GPU leaves it): at Hyrule Castle's entrance one of the two meter programs
             // never runs, and the hold handed the game that block's last sums from the zone before at every read (472 of 555 reads
@@ -3294,7 +3294,7 @@ void invalidate(uint64_t gpu, uint64_t size) {
                 st_given++;
                 held = true;
             }
-            {   // (ReLink-R 0.0.15, RX_VK_METER_LOG=<rows>: each read of a meter block with the frame log's clock, what it found, whether
+            {   // (Timeless Aether 0.0.15, RX_VK_METER_LOG=<rows>: each read of a meter block with the frame log's clock, what it found, whether
                 // it was held, the meter dispatches into that block since its last read and whether the newest of them was done on the
                 // GPU: a zero with a dispatch not done = read before its result landed; a zero with no dispatch = no new sums at all)
                 static const int rows = getenv("RX_VK_METER_LOG") ? atoi(getenv("RX_VK_METER_LOG")) : 0;
@@ -3313,7 +3313,7 @@ void invalidate(uint64_t gpu, uint64_t size) {
                 logf("vk: exposure sums: 2000 reads, %lld of them given the last result again (RX_VK_METER_HOLD)", (long long)st_given.exchange(0));
         }
     }
-    {   // (ReLink-R 0.0.15, RX_VK_SKY_LOG=<rows>) the rare one-frame fault (the scenery unlit, sky / fog / HUD right): does the game read
+    {   // (Timeless Aether 0.0.15, RX_VK_SKY_LOG=<rows>) the rare one-frame fault (the scenery unlit, sky / fog / HUD right): does the game read
         // the sky light's sums as zero (cleared on the GPU right before their adds) at its frames? Each zero read is logged with the
         // frame log's clock, and whether the adds' submission was done; a count of all reads every 5,000. Off: nothing is done
         static const int rows = getenv("RX_VK_SKY_LOG") ? atoi(getenv("RX_VK_SKY_LOG")) : 0;
@@ -3719,7 +3719,7 @@ void log_frame_stats() {
             logf("vk: a frame: %.1f full barriers recorded, %.1f left out (nothing recorded since the one before)", (made - l_made) / 120.0,
                  (left - l_left) / 120.0);
             l_made = made, l_left = left;
-            {   // (ReLink-R 0.0.4, RX_VK_DISPATCH_HAZARDS: a dispatch's wait for the dispatches before it, left out when independent)
+            {   // (Timeless Aether 0.0.4, RX_VK_DISPATCH_HAZARDS: a dispatch's wait for the dispatches before it, left out when independent)
                 static int64_t l_sk, l_kp;
                 int64_t sk = 0, kp = 0;
                 dispatch_hazard_stats(&sk, &kp);
@@ -3727,7 +3727,7 @@ void log_frame_stats() {
                      (kp - l_kp) / 120.0, (sk - l_sk) / 120.0);
                 l_sk = sk, l_kp = kp;
             }
-            {   // (ReLink-R 0.0.6, RX_VK_MESH_CONV: the indirect mesh draws' arguments, vk_draw.cpp)
+            {   // (Timeless Aether 0.0.6, RX_VK_MESH_CONV: the indirect mesh draws' arguments, vk_draw.cpp)
                 int64_t mc[7];
                 mesh_conv_stats(mc);
                 int64_t stops[mesh_conv::kStops];
@@ -3739,7 +3739,7 @@ void log_frame_stats() {
                      stops[mesh_conv::kStopBarrier] / 120.0, stops[mesh_conv::kStopOp] / 120.0, stops[mesh_conv::kStopEnd] / 120.0,
                      stops[mesh_conv::kStopFull] / 120.0);
             }
-            {   // (ReLink-R 0.0.6, RX_VK_GAME_ORDER: a pass right after another waits in its fragment stages only)
+            {   // (Timeless Aether 0.0.6, RX_VK_GAME_ORDER: a pass right after another waits in its fragment stages only)
                 static int64_t l_rx, l_fu;
                 int64_t rx = 0, fu = 0;
                 pass_barrier_stats(&rx, &fu);
@@ -3747,7 +3747,7 @@ void log_frame_stats() {
                      (rx - l_rx) / 120.0);
                 l_rx = rx, l_fu = fu;
             }
-            {   // (ReLink-R 0.0.7, RX_VK_GAME_BARRIERS and RX_VK_BARRIER_WHY)
+            {   // (Timeless Aether 0.0.7, RX_VK_GAME_BARRIERS and RX_VK_BARRIER_WHY)
                 static int64_t l_gb[4];
                 int64_t gb[4];
                 game_barrier_stats(gb);
@@ -3770,7 +3770,7 @@ void log_frame_stats() {
         }
         static int64_t l_gpu;
         static uint64_t l_made;
-        if (gpu_gaps_on()) {   // (ReLink-R 0.0.12, RX_VK_GPU_GAPS; the form of HeyListen's line, TICK-053, plus the busy share)
+        if (gpu_gaps_on()) {   // (Timeless Aether 0.0.12, RX_VK_GPU_GAPS; the form of HeyListen's line, TICK-053, plus the busy share)
             static int64_t l_up;
             int64_t idle = 0, longest = 0, busy = 0;
             gpu_gaps_report(&idle, &longest, &busy);
@@ -5259,7 +5259,7 @@ void submit_q(const uint64_t* handles, int n, uint64_t queue) {
 void submit(const uint64_t* handles, int n) {
     submit_q(handles, n, 0);
 }
-// ---- (ReLink-R 0.0.15) The present holds for stopped work. A present forced every queue stopped at an event wait past it
+// ---- (Timeless Aether 0.0.15) The present holds for stopped work. A present forced every queue stopped at an event wait past it
 // (drain 0): the frame's lit passes, stopped at the wait for work another of the game's threads had not submitted yet, ran
 // before that work and read what it makes before it was made - for one frame the lit scene black, Link a silhouette, the HUD
 // right (HeyListen measured the same on its order thread: every dark frame on a present that forced its lit passes' waits,

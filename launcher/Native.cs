@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using static ReLink.Texts;
+using static TimelessAether.Texts;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// The display's refresh rate (a temporary mode change while the game runs), the keyboard's labels and the XInput pads.
 static class Native

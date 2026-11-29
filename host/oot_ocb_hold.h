@@ -1,4 +1,4 @@
-/* (ReLink-R 0.0.5, from Longshot c88f70440 by SadTransGirl, #1814, as HeyListen ported it; GPL-3.0-or-later) The neighbouring map the OptimizeChangeBank thread preloads, kept while the game's choice only flickers.
+/* (Timeless Aether 0.0.5, from Longshot c88f70440 by SadTransGirl, #1814, as HeyListen ported it; GPL-3.0-or-later) The neighbouring map the OptimizeChangeBank thread preloads, kept while the game's choice only flickers.
    nx2/oot_patches.py hooks the place (patch_ocb_hold); host/ocb_hold.c holds the state and reads the switch.
 
    OptimizeChangeBancMgr (vtable 0x84bc1a28) preloads one neighbouring map at a time: its layouts, then every actor pack

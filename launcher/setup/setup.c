@@ -1,4 +1,4 @@
-/* ReLink-Setup.exe: the one file players download. It reads the latest release's relink-setup.txt, downloads
+/* TimelessAether-Setup.exe: the one file players download. It reads the latest release's timeless-aether-setup.txt, downloads
    the parts it names (the builder and its tools from this repository's release, llvm-mingw from its own official
    release), checks each one's SHA-256, unpacks them with Windows' own tar.exe into %LOCALAPPDATA%\ReLink\<tag>
    and starts the builder there. Parts already downloaded and checked are used again; a release already installed just
@@ -9,7 +9,7 @@
        tag <tag>
        part <sha256> <bytes> <folder under the install> <top folder in the zip to rename, or -> <new name, or -> <url>
        run <the builder, relative to the install>
-   Build: clang -O2 -mwindows -municode setup.c setup_rc.o -lwinhttp -lbcrypt -lcomctl32 -lshell32 -lole32 -o ReLink-Setup.exe */
+   Build: clang -O2 -mwindows -municode setup.c setup_rc.o -lwinhttp -lbcrypt -lcomctl32 -lshell32 -lole32 -o TimelessAether-Setup.exe */
 #define WIN32_LEAN_AND_MEAN
 #ifndef UNICODE
 #define UNICODE
@@ -55,7 +55,7 @@ static void fail(const wchar_t *fmt, ...) {
     va_start(ap, fmt);
     vswprintf(msg, 1024, fmt, ap);
     va_end(ap);
-    MessageBoxW(g_win, msg, L"ReLink setup", MB_OK | MB_ICONERROR);
+    MessageBoxW(g_win, msg, L"Timeless Aether setup", MB_OK | MB_ICONERROR);
     PostMessageW(g_win, WM_DONE, 1, 0);
     ExitThread(1);
 }
@@ -71,8 +71,8 @@ static int http_get(const char *url8, Sink sink, void *user, unsigned long long 
     uc.lpszHostName = host, uc.dwHostNameLength = 256;
     uc.lpszUrlPath = path, uc.dwUrlPathLength = 1024;
     if (!WinHttpCrackUrl(url, 0, 0, &uc)) return 0;
-    HINTERNET s = WinHttpOpen(L"ReLink-Setup/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, NULL, NULL, 0);
-    if (!s) s = WinHttpOpen(L"ReLink-Setup/1.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, NULL, NULL, 0);
+    HINTERNET s = WinHttpOpen(L"TimelessAether-Setup/0.1.1", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, NULL, NULL, 0);
+    if (!s) s = WinHttpOpen(L"TimelessAether-Setup/0.1.1", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, NULL, NULL, 0);
     if (!s) return 0;
     /* (a stalled download fails after a minute without data, with the message, instead of waiting forever: a GitHub 504 hour) */
     WinHttpSetTimeouts(s, 30000, 30000, 30000, 60000);
@@ -428,6 +428,22 @@ static void wanted_tag(char *out, size_t n) {
     out[k] = 0;
 }
 
+/* (Timeless Aether 0.1.1) %LOCALAPPDATA%\Timeless Aether: the installed launcher versions and install.json. A PC that had
+   Timeless Aether (0.1.0 and before) keeps using its %LOCALAPPDATA%\Timeless Aether as it is (nothing moved: it holds the launcher that may be
+   running, and the folders its shortcuts name), so there is never a second copy; launcher/Storage.cs takes the same one.
+   RELINK_SETUP_BASE / TIMELESS_AETHER_SETUP_BASE=<folder>: another one, for tests. 0: no local application data folder */
+static int app_base(wchar_t *base) {
+    const wchar_t *tb = _wgetenv(L"TIMELESS_AETHER_SETUP_BASE");
+    if (!tb || !*tb) tb = _wgetenv(L"RELINK_SETUP_BASE");
+    if (tb && *tb) { wcsncpy(base, tb, MAX_PATH - 1), base[MAX_PATH - 1] = 0; return 1; }
+    wchar_t root[MAX_PATH], old[MAX_PATH];
+    if (SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, root) != S_OK) return 0;
+    swprintf(base, MAX_PATH, L"%ls\\Timeless Aether", root);
+    swprintf(old, MAX_PATH, L"%ls\\ReLink-R", root);
+    if (GetFileAttributesW(base) == INVALID_FILE_ATTRIBUTES && GetFileAttributesW(old) != INVALID_FILE_ATTRIBUTES) wcscpy(base, old);
+    return 1;
+}
+
 /* (an update to a named release reads THAT release's list: the latest/download link can answer with the release before it for a
    while after a publish, and the setup then installed the old version again and started it with --fetched, which builds without
    checking: players pressed Update and stayed on v2.0.3, 2026-11-08) */
@@ -437,8 +453,8 @@ static const char *manifest_url(void) {
     char tag[128];
     wanted_tag(tag, sizeof tag);
     if (e && *e) snprintf(u, sizeof u, "%s", e);
-    else if (tag[0]) snprintf(u, sizeof u, "https://github.com/R0mulus001/ReLink-R/releases/download/%s/relink-setup.txt", tag);
-    else snprintf(u, sizeof u, "%s", "https://github.com/R0mulus001/ReLink-R/releases/latest/download/relink-setup.txt");
+    else if (tag[0]) snprintf(u, sizeof u, "https://github.com/R0mulus001/Timeless-Aether/releases/download/%s/timeless-aether-setup.txt", tag);
+    else snprintf(u, sizeof u, "%s", "https://github.com/R0mulus001/Timeless-Aether/releases/latest/download/timeless-aether-setup.txt");
     return u;
 }
 
@@ -454,16 +470,12 @@ static DWORD WINAPI work(LPVOID unused) {
         Sleep(2000);
     }
     wchar_t base[MAX_PATH], downloads[MAX_PATH];
-    if (SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, base) != S_OK) fail(L"No local application data folder.");
-    wcscat(base, L"\\ReLink-R");   /* (ReLink-R: its own folder, apart from Project ReLink's) */
-    {   /* (RELINK_SETUP_BASE=<folder>: install there instead, for testing installs and updates without touching the real one) */
-        const wchar_t *tb = _wgetenv(L"RELINK_SETUP_BASE");
-        if (tb && *tb) wcsncpy(base, tb, MAX_PATH - 1), base[MAX_PATH - 1] = 0;
-    }
+    /* (Timeless Aether 0.1.1: its own folder, apart from Project ReLink's; a Timeless Aether install's is kept; *_SETUP_BASE for tests) */
+    if (!app_base(base)) fail(L"No local application data folder.");
     swprintf(downloads, MAX_PATH, L"%ls\\downloads", base);
     mkdirs(downloads);
 
-    status(L"Looking for the latest ReLink...");
+    status(L"Looking for the latest Timeless Aether...");
     Mem man = {0};
     /* (tried again on a server error or no answer: GitHub's release downloads answered 504 for an hour, 2026-11-08, and every
        start failed at once) */
@@ -476,7 +488,7 @@ static DWORD WINAPI work(LPVOID unused) {
         if (attempt) {
             status(L"GitHub didn't answer (%lu). Trying again in %d s...", g_http_status, waits[attempt - 1]);
             Sleep(waits[attempt - 1] * 1000);
-            status(L"Looking for the latest ReLink...");
+            status(L"Looking for the latest Timeless Aether...");
         }
         free(man.p);
         man = (Mem){0};
@@ -494,11 +506,11 @@ static DWORD WINAPI work(LPVOID unused) {
     }
     if (!ok)
         fail(g_http_status == 404
-                 ? L"ReLink has no release to install from yet. Its releases page says when one is out: "
-                   L"https://github.com/R0mulus001/ReLink-R/releases"
+                 ? L"Timeless Aether has no release to install from yet. Its releases page says when one is out: "
+                   L"https://github.com/R0mulus001/Timeless-Aether/releases"
              : g_http_status ? L"GitHub's download servers are failing right now (an error 500 or above, tried 8 times over 3 minutes). "
                                L"This is on GitHub's side: try again in a few minutes, or later today."
-                             : L"Could not reach GitHub to get ReLink. Check your internet connection and try again.");
+                             : L"Could not reach GitHub to get Timeless Aether. Check your internet connection and try again.");
 
     char tag[128] = "", run[260] = "";
     Part parts[MAX_PARTS];
@@ -549,8 +561,8 @@ static DWORD WINAPI work(LPVOID unused) {
             rmtree(final_dir);
         }
         if (GetFileAttributesW(final_dir) != INVALID_FILE_ATTRIBUTES)
-            fail(L"The installed version cannot be replaced: a file in it is still in use.\n\n%ls\n\nClose ReLink, the game and any "
-                 L"error window left open (one of ReLink's tools may still be running), or restart Windows, then run the setup "
+            fail(L"The installed version cannot be replaced: a file in it is still in use.\n\n%ls\n\nClose Timeless Aether, the game and any "
+                 L"error window left open (one of Timeless Aether's tools may still be running), or restart Windows, then run the setup "
                  L"again.", g_stuck[0] ? g_stuck : final_dir);
         mkdirs(install);
         for (int i = 0; i < nparts; i++) {
@@ -599,7 +611,7 @@ static DWORD WINAPI work(LPVOID unused) {
                 }
                 if (!got) DeleteFileW(part), fail(retryable(g_http_status)
                     ? L"Downloading part %d of %d failed: GitHub's download servers are failing right now (tried 8 times over 3 "
-                      L"minutes). This is on GitHub's side. The parts already downloaded are kept: run ReLink-Setup.exe again in a "
+                      L"minutes). This is on GitHub's side. The parts already downloaded are kept: run TimelessAether-Setup.exe again in a "
                       L"few minutes and it carries on from here."
                     : L"Downloading part %d of %d failed. Check your connection and free space, then try again.", i + 1, nparts);
                 if (strcmp(have, p->sha)) DeleteFileW(part), fail(L"Part %d of %d did not download correctly (its checksum differs). Try again.", i + 1, nparts);
@@ -629,7 +641,7 @@ static DWORD WINAPI work(LPVOID unused) {
         swprintf(staged_exe, MAX_PATH, L"%ls\\%ls", install, wrun);
         for (wchar_t *q = staged_exe; *q; q++) if (*q == L'/') *q = L'\\';
         if (GetFileAttributesW(staged_exe) == INVALID_FILE_ATTRIBUTES)
-            fail(L"ReLink is missing after unpacking (%ls). Your antivirus may have removed it: allow the folder %ls and run the setup again.", staged_exe, base);
+            fail(L"Timeless Aether is missing after unpacking (%ls). Your antivirus may have removed it: allow the folder %ls and run the setup again.", staged_exe, base);
         if (!MoveFileW(install, final_dir)) fail(L"Could not finish installing into %ls.", final_dir);
         wcscpy(install, final_dir);
         write_small(marker, tag);
@@ -643,7 +655,7 @@ static DWORD WINAPI work(LPVOID unused) {
     prune(versions, downloads, tag, parts, nparts);
     rmtree(downloads);   /* (installed: its zips are not kept; an update moves unchanged folders over instead, reuse_part) */
 
-    status(L"Starting ReLink...");
+    status(L"Starting Timeless Aether...");
     wchar_t cmd[4096], dir[MAX_PATH];
     wcscpy(dir, exe);
     wchar_t *slash = wcsrchr(dir, L'\\');
@@ -672,20 +684,21 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(h, msg, wp, lp);
 }
 
-/* (launch mode) "ReLink.exe" in a game folder (nx2/make_game.py puts this file there under that name): the installed
+/* (launch mode) "TimelessAether.exe" ("ReLink.exe" in a folder built before 0.1.1) in a game folder (nx2/make_game.py puts this file there under that name): the installed
    builder opened as the game's launcher (--launch <that folder>: Play, and Update when a newer release is out), at once, with no
    window, download or network of its own. With no builder installed yet, the setup runs as usual and then opens the launcher. */
 static int launch_installed(const wchar_t *args) {
     wchar_t base[MAX_PATH], cur[MAX_PATH], exe[MAX_PATH], dir[MAX_PATH], cmd[4096];
-    if (SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, base) != S_OK) return 0;
+    if (!app_base(base)) return 0;
     char tag[128] = "";
-    swprintf(cur, MAX_PATH, L"%ls\\ReLink-R\\versions\\current.txt", base);
+    swprintf(cur, MAX_PATH, L"%ls\\versions\\current.txt", base);
     read_small(cur, tag, sizeof tag);
     if (!tag[0]) return 0;
     wchar_t wtag[128];
     MultiByteToWideChar(CP_UTF8, 0, tag, -1, wtag, 128);
-    swprintf(dir, MAX_PATH, L"%ls\\ReLink-R\\versions\\%ls\\ReLink", base, wtag);
-    swprintf(exe, MAX_PATH, L"%ls\\ReLink.exe", dir);
+    swprintf(dir, MAX_PATH, L"%ls\\versions\\%ls\\ReLink", base, wtag);   /* (the package's folder keeps its name: the parts' layout) */
+    swprintf(exe, MAX_PATH, L"%ls\\TimelessAether.exe", dir);
+    if (GetFileAttributesW(exe) == INVALID_FILE_ATTRIBUTES) swprintf(exe, MAX_PATH, L"%ls\\ReLink.exe", dir);   /* (a version before 0.1.1) */
     if (GetFileAttributesW(exe) == INVALID_FILE_ATTRIBUTES) return 0;
     swprintf(cmd, 4096, L"\"%ls\" %ls", exe, args);
     STARTUPINFOW si = {sizeof si};
@@ -703,12 +716,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmdline, int show) {
         GetModuleFileNameW(NULL, self, MAX_PATH);
         const wchar_t *name = wcsrchr(self, L'\\');
         name = name ? name + 1 : self;
-        if (!_wcsicmp(name, L"ReLink.exe") && !wcsstr(g_cmdline, L"--")) {   /* (the game folder's launcher) */
+        if ((!_wcsicmp(name, L"TimelessAether.exe") || !_wcsicmp(name, L"ReLink.exe")) && !wcsstr(g_cmdline, L"--")) {   /* (the game folder's launcher) */
             wchar_t *slash = wcsrchr(self, L'\\');
             if (slash) *slash = 0;
             wchar_t game[MAX_PATH], cmd[MAX_PATH + 4];
-            swprintf(game, MAX_PATH, L"%ls\\bin\\relink-game.exe", self);
-            /* (only beside a game: a setup someone renamed ReLink.exe, in Downloads, is still the setup) */
+            swprintf(game, MAX_PATH, L"%ls\\bin\\TimelessAether-Game.exe", self);
+            if (GetFileAttributesW(game) == INVALID_FILE_ATTRIBUTES) swprintf(game, MAX_PATH, L"%ls\\bin\\relink-game.exe", self);   /* (built before 0.1.1) */
+            /* (only beside a game: a setup someone renamed so, in Downloads, is still the setup) */
             if (GetFileAttributesW(game) != INVALID_FILE_ATTRIBUTES) {
                 swprintf(g_cmdline, 2047, L"--launch \"%ls\"", self);
                 if (launch_installed(g_cmdline)) return 0;
@@ -720,7 +734,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmdline, int show) {
                     CloseHandle(pi.hThread), CloseHandle(pi.hProcess);
                     return 0;
                 }
-                MessageBoxW(NULL, L"The game in this folder could not be started. Install it again with ReLink-Setup.exe.", L"ReLink-R",
+                MessageBoxW(NULL, L"The game in this folder could not be started. Install it again with TimelessAether-Setup.exe.", L"Timeless Aether",
                             MB_ICONERROR);
                 return 1;
             }
@@ -730,13 +744,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, LPWSTR cmdline, int show) {
     INITCOMMONCONTROLSEX icc = {sizeof icc, ICC_PROGRESS_CLASS};
     InitCommonControlsEx(&icc);
     WNDCLASSW wc = {0};
-    wc.lpfnWndProc = wndproc, wc.hInstance = inst, wc.lpszClassName = L"ReLinkSetup";
+    wc.lpfnWndProc = wndproc, wc.hInstance = inst, wc.lpszClassName = L"TimelessAetherSetup";
     wc.hIcon = LoadIconW(inst, MAKEINTRESOURCEW(1));
     wc.hCursor = LoadCursorW(NULL, (LPCWSTR)IDC_ARROW);
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     RegisterClassW(&wc);
     const int ww = 460, wh = 140;
-    g_win = CreateWindowW(L"ReLinkSetup", L"ReLink-R setup", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
+    g_win = CreateWindowW(L"TimelessAetherSetup", L"Timeless Aether setup", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
                           (GetSystemMetrics(SM_CXSCREEN) - ww) / 2, (GetSystemMetrics(SM_CYSCREEN) - wh) / 2, ww, wh, NULL, NULL, inst, NULL);
     g_text = CreateWindowW(L"STATIC", L"Starting...", WS_CHILD | WS_VISIBLE, 16, 16, ww - 48, 22, g_win, NULL, inst, NULL);
     g_bar = CreateWindowW(PROGRESS_CLASSW, NULL, WS_CHILD | WS_VISIBLE | PBS_MARQUEE, 16, 48, ww - 48, 20, g_win, NULL, inst, NULL);

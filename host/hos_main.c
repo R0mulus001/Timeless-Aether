@@ -394,7 +394,7 @@ static const char *saves_dir(const char *beside) {
         snprintf(note, sizeof note, "%.*s" SEP_S "saves-moved.txt", sep ? (int)(sep - beside) : 0, beside);
         FILE *f = fopen(note, "w");
         if (f) {
-            fprintf(f, "ReLink's saves are now in\n%s\n\nThey moved there from the user folder that was here.\n", dir);
+            fprintf(f, "Timeless Aether's saves are now in\n%s\n\nThey moved there from the user folder that was here.\n", dir);
             fclose(f);
         }
         hos_log("saves: moved from %s to %s", beside, dir);
@@ -1108,7 +1108,7 @@ static void oot_capture_tick(Ctx *c, uint64_t actor, int64_t now) {
     rx_option_set(OOT_TP_CAPTURE_ID, place);
 }
 
-/* (ReLink-R 0.0.12, the 60 FPS plan's Phase 0) HOS_MAP_LOG (on; =0 off): the map Link is in (Sequence_CurrentBanc, as the age
+/* (Timeless Aether 0.0.12, the 60 FPS plan's Phase 0) HOS_MAP_LOG (on; =0 off): the map Link is in (Sequence_CurrentBanc, as the age
    toggle reads it), looked at once a second from the player's update and logged when it changes ("oot: map now Market_Child"),
    so tools/bench/relink_log.py can tell the Market's frames from Lon Lon Ranch's. Read only: nothing of the game's is changed */
 static void oot_map_note(Ctx *c, int64_t now) {
@@ -1138,7 +1138,7 @@ static void oot_update_player_cheats(Ctx *c, uint64_t actor, uint64_t components
     int action = rx_option(HOS_OPT_CHEAT_ACTION, 0);
     if (!action) action = __atomic_exchange_n(&hos_oot_live_action, 0, __ATOMIC_RELAXED);
     oot_teleport_followup(c);
-    oot_map_note(c, now);   /* (ReLink-R 0.0.12, HOS_MAP_LOG) */
+    oot_map_note(c, now);   /* (Timeless Aether 0.0.12, HOS_MAP_LOG) */
     oot_inventory_refresh(c, now);
     oot_capture_tick(c, actor, now);   /* (relink: the Travel page's pictures) */
     if (action >= OOT_CHEAT_ITEM_ACTION && action < OOT_CHEAT_ITEM_ACTION + 256 * (int)OOT_ITEM_COUNT) {
@@ -1444,13 +1444,13 @@ static int narrow_paths_ok(int argc, char **argv) {
     if (!quiet) {
         wchar_t text[MAX_PATH * 2 + 640];
         _snwprintf(text, sizeof text / sizeof text[0],
-                   L"ReLink can't open its files in this folder:\n\n%ls\n\n"
-                   L"%ls\n\nMove the game folder somewhere with a shorter name of plain letters and digits (for example C:\\Games\\ReLink-R), "
+                   L"Timeless Aether can't open its files in this folder:\n\n%ls\n\n"
+                   L"%ls\n\nMove the game folder somewhere with a shorter name of plain letters and digits (for example C:\\Games\\Timeless Aether), "
                    L"or update Windows.",
                    w, GetACP() == CP_UTF8 ? L"The path is too long."
                                           : L"Its name has characters this Windows can only give the game from Windows 10 version 1903 on.");
         text[sizeof text / sizeof text[0] - 1] = 0;
-        MessageBoxW(NULL, text, L"Project ReLink", MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+        MessageBoxW(NULL, text, L"Timeless Aether", MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
     }
     return 0;
 }
@@ -1506,7 +1506,7 @@ static int game_main(int argc, char **argv) {
             if (freopen(path, "w", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
         }
     }
-    hos_log("Project ReLink %s", RELINK_VERSION);   /* (the log's first line: which build a report comes from) */
+    hos_log("Timeless Aether %s", RELINK_VERSION);   /* (the log's first line: which build a report comes from) */
     if (relink_env_note[0]) hos_log("%s", relink_env_note);
     const char *image = NULL;
     for (int i = 1; i < argc; i++) {

@@ -1,4 +1,4 @@
-"""The parts ReLink-Setup.exe downloads (launcher/setup/setup.c), from a ReLink package folder.
+"""The parts TimelessAether-Setup.exe downloads (launcher/setup/setup.c), from a ReLink package folder.
 
     python -I scripts/make_setup_parts.py <package folder> <tag> <out folder> [--base <url the parts are served from>]
                                           [--reuse <an earlier release's relink-setup.txt>]
@@ -8,7 +8,7 @@ in every release, the .NET runtime, Python, emsdk, the CPM packages and third_pa
 its official release. Each zip is deterministic (sorted names, fixed dates and attributes): a part whose files did not change
 has the same SHA-256 in the next release, and the setup takes it from its download cache instead of downloading it again.
 
-Writes <out>/relink-setup.txt and one ReLink-<part>-<sha256 prefix>.zip per part (upload the ones the builder-parts
+Writes <out>/timeless-aether-setup.txt and one ReLink-<part>-<sha256 prefix>.zip per part (upload the ones the builder-parts
 release lacks). Scripts the build does not use (.ps1, .bat, .js,
 .html: antivirus machine-learning guesses fire on them) are left out.
 
@@ -69,8 +69,8 @@ def main():
     p.add_argument("--reuse", help="an earlier relink-setup.txt: the parts the package has no folder for, from it")
     a = p.parse_args()
     root = os.path.abspath(a.package)
-    if not os.path.isfile(os.path.join(root, "ReLink.exe")):
-        sys.exit("not a ReLink package folder: %s" % root)
+    if not os.path.isfile(os.path.join(root, "TimelessAether.exe")):
+        sys.exit("not a Timeless Aether package folder: %s" % root)
     # (the parts live in one release of their own, named by their checksum: a part that did not change is not uploaded again, and a
     # release itself holds only ReLink.exe (the setup) and the list it reads)
     base = (a.base or "https://github.com/pixl27/ProjectReLink/releases/download/builder-parts").rstrip("/")
@@ -80,7 +80,7 @@ def main():
 
     top = sorted(os.listdir(root))
     builder_files = [n for n in top if os.path.isfile(os.path.join(root, n)) and
-                     (n.startswith("ReLink") or n in ("LICENSE", "NOTICE.md", "README.txt"))]   # (ReLink-Setup.exe too: Repair runs it)
+                     (n.startswith(("TimelessAether", "ReLink")) or n in ("LICENSE", "NOTICE.md", "README.txt"))]   # (the setup too: Repair runs it)
     runtime_files = [n for n in top if os.path.isfile(os.path.join(root, n)) and n not in builder_files]
     runtime_dirs = [n for n in top if os.path.isdir(os.path.join(root, n)) and n != "tools"]
     tools = sorted(os.listdir(os.path.join(root, "tools")))
@@ -118,8 +118,8 @@ def main():
         lines.append("part %s %d . - - %s/%s" % (sha, size, base, os.path.basename(zp)))
         print("%-12s %5d files %5d MB  %s" % (name, len(parts[name]), size >> 20, sha[:16]), flush=True)
     lines.append("part %s %d ReLink/tools %s llvm-mingw %s" % LLVM)
-    lines.append("run ReLink/ReLink.exe")
-    with open(os.path.join(a.out, "relink-setup.txt"), "w", newline="\n") as f:
+    lines.append("run ReLink/TimelessAether.exe")   # (the package folder keeps the name ReLink: the parts' layout)
+    with open(os.path.join(a.out, "timeless-aether-setup.txt"), "w", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
 
 

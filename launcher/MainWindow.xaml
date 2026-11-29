@@ -1,7 +1,7 @@
-<Window x:Class="ReLink.MainWindow"
+<Window x:Class="TimelessAether.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ReLink-R" Width="1120" Height="700" WindowStyle="None" ResizeMode="CanMinimize"
+        Title="Timeless Aether" Width="1120" Height="700" WindowStyle="None" ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Shell}" Foreground="{StaticResource Bone}"
         FontFamily="{StaticResource Text}" FontSize="14.5" Icon="app.ico" AllowDrop="True" UseLayoutRounding="True">
   <WindowChrome.WindowChrome>
@@ -13,7 +13,7 @@
   <Grid x:Name="Root" ClipToBounds="True" Background="{DynamicResource Shell}">
     <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition/></Grid.RowDefinitions>
 
-    <!-- the window's own buttons (ReLink-R 0.0.3: the shell plain, no grooves) -->
+    <!-- the window's own buttons (Timeless Aether 0.0.3: the shell plain, no grooves) -->
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0">
       <Button x:Name="MinButton" Style="{StaticResource Chrome}" Click="Minimize">
         <Path Data="M0,0 L11,0" Stroke="{DynamicResource Bone}" StrokeThickness="1.6" Margin="0,7,0,0"/>
@@ -34,7 +34,7 @@
           <StackPanel DockPanel.Dock="Top">
             <StackPanel Orientation="Horizontal" Margin="6,0,0,0">
               <Image Source="{StaticResource SwordMark}" Width="13" Height="42" VerticalAlignment="Center"/>
-              <TextBlock FontWeight="Bold" FontSize="22" Foreground="{StaticResource SideText}" VerticalAlignment="Center" Margin="10,0,0,1"><Run Text="ReLink"/><Run Text="-R" Foreground="{StaticResource Gold}"/></TextBlock>
+              <TextBlock FontWeight="Bold" FontSize="17" Foreground="{StaticResource SideText}" VerticalAlignment="Center" Margin="8,0,0,1"><Run Text="Timeless "/><Run Text="Aether" Foreground="{StaticResource Gold}"/></TextBlock>
             </StackPanel>
             <StackPanel x:Name="NavPanel" Margin="0,16,0,0">
               <RadioButton x:Name="NavHome" Style="{StaticResource Nav}" GroupName="Nav" IsChecked="True" Checked="NavChanged" Tag="&#xE80F;" BorderBrush="{StaticResource SideText}"/>
@@ -191,7 +191,7 @@
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
               <TextBlock x:Name="PercentText" Text="0 %" FontWeight="ExtraBold" FontSize="52" Foreground="{StaticResource Gold}" VerticalAlignment="Center"/>
               <TextBlock x:Name="BuildNote" Grid.Column="1" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="22,0,0,0"/>
-              <!-- (ReLink-R 0.0.3) the sword lying down: its hilt, and the bar as its blade, run on from under the guard and gold as
+              <!-- (Timeless Aether 0.0.3) the sword lying down: its hilt, and the bar as its blade, run on from under the guard and gold as
                    far as the install is (Install.cs SetProgress) -->
               <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,12,4,0" Height="30">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition/></Grid.ColumnDefinitions>

@@ -1,9 +1,9 @@
-"""(ReLink-R 0.0.14) Keyboard button prompts: the game's External font with a glyph for each key, made at every build from the
+"""(Timeless Aether 0.0.14) Keyboard button prompts: the game's External font with a glyph for each key, made at every build from the
 player's own RomFS, beside the Xbox and PlayStation fonts (nx2/button_glyphs.py make calls make below; a failure here leaves
 those as they are).
 
 Ported in idea from Hookshot's keyboard face (b2456c66, #2435, J; co-authored by Needicla and Claude Opus 5.5) and HeyListen's
-(433c43a0, f11cb284), GPL-3.0, and written for ReLink-R's own prompt fonts: the game's font decoded, Kenney's key glyphs added
+(433c43a0, f11cb284), GPL-3.0, and written for Timeless Aether's own prompt fonts: the game's font decoded, Kenney's key glyphs added
 (nx2/keyboard_glyphs.py, CC0, drawn into the box of the game's face-button glyphs), and the twelve Switch-button code points
 (U+E040...) left on one glyph each that host/prompts.c points at the key bound to that button (relink_options.ini key_<button>).
 
@@ -30,7 +30,7 @@ import wheel_assets as pa  # noqa: E402
 
 KEY_HEIGHT = 1.0   # (a key's height against the box of the game's face-button glyph: the same)
 
-# ReLink-R's default first key of each Switch button (host/nn_hid.c key_default; the order of bg.SWITCH): the glyph each slot
+# Timeless Aether's default first key of each Switch button (host/nn_hid.c key_default; the order of bg.SWITCH): the glyph each slot
 # holds as written, before the host points it at the bindings
 DEFAULT_KEY = {"A": 0x45, "B": 0x10, "X": 0x20, "Y": 0x01, "L": 0x51, "R": 0x52, "ZL": 0x5A, "ZR": 0x58, "Plus": 0x09,
                "Minus": 0x4D, "LS": 0x11, "RS": 0x43}
@@ -235,7 +235,7 @@ def make(romfs, out, orig, wrap, dictionary):
 FILES = ("keyboard.otf", "keyboard.txt", "rsizetable.zs", "keytex_keys.bin")
 
 
-# ---- (ReLink-R 0.0.14) The HUD cross's faded letters for the keyboard: the key bound to Switch A, B, X and Y --------------
+# ---- (Timeless Aether 0.0.14) The HUD cross's faded letters for the keyboard: the key bound to Switch A, B, X and Y --------------
 KEY_CAP = 1.55   # (a keycap's height against the game's letters' cap height: its letter then reads about as large as theirs)
 
 

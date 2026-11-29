@@ -446,7 +446,7 @@ static void layout_save(void) {
         hos_log("wheel: %s could not be written: the pages stay as they are until the game ends", path);
         return;
     }
-    fprintf(f, "# ReLink: the item wheel's pages (R held), one line a page: child or adult, the page's number, then its 8 slots\n"
+    fprintf(f, "# Timeless Aether: the item wheel's pages (R held), one line a page: child or adult, the page's number, then its 8 slots\n"
                "# from the top, clockwise (- an empty slot, Item_Bottle* any bottle; a bottle's own content first, then any\n"
                "# bottle in a bottle slot left empty). In the wheel: Y on an item, then Y on the\n"
                "# slot to put it in. This file is written again at each move; delete it for the pages the game starts with.\n");

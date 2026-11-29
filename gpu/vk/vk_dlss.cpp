@@ -553,7 +553,10 @@ std::vector<fs::path> ngx_dirs() {
 #ifdef _WIN32
     if (fs::path e = env_path(L"RX_VK_DLSS_DIR"); !e.empty()) dirs.push_back(e);
     dirs.push_back(game_dir() / L"ngx");
-    if (fs::path l = env_path(L"LOCALAPPDATA"); !l.empty()) dirs.push_back(l / L"ReLink-R" / L"ngx");
+    if (fs::path l = env_path(L"LOCALAPPDATA"); !l.empty()) {   // (Timeless Aether 0.1.1; a Timeless Aether install's folder still looked in)
+        dirs.push_back(l / L"Timeless Aether" / L"ngx");
+        dirs.push_back(l / L"ReLink-R" / L"ngx");
+    }
 #else
     if (fs::path e = env_path("RX_VK_DLSS_DIR"); !e.empty()) dirs.push_back(e);
     dirs.push_back(game_dir() / "ngx");
@@ -2500,7 +2503,7 @@ int dlssg_generate(VkCommandBuffer cmd, VkImage back, VkImageView back_view, con
         }
         if (!s.fg_params && (NVSDK_NGX_FAILED(NVSDK_NGX_VULKAN_AllocateParameters(&s.fg_params)) || !s.fg_params)) {
             s.fg_failed = true;
-            logf("vk: NVIDIA DLSS Frame Generation: no parameters from NGX: ReLink's frames from now on");
+            logf("vk: NVIDIA DLSS Frame Generation: no parameters from NGX: Timeless Aether's frames from now on");
             return 0;
         }
         NVSDK_NGX_DLSSG_Create_Params cp{};
@@ -2517,7 +2520,7 @@ int dlssg_generate(VkCommandBuffer cmd, VkImage back, VkImageView back_view, con
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         if (NVSDK_NGX_FAILED(r) || !s.fg_feature) {
             s.fg_feature = nullptr, s.fg_refused = key;
-            logf("vk: NVIDIA DLSS Frame Generation: its feature was not made (%#x) for %ux%u: ReLink's frames until the window's "
+            logf("vk: NVIDIA DLSS Frame Generation: its feature was not made (%#x) for %ux%u: Timeless Aether's frames until the window's "
                  "size changes", (unsigned)r, w, h);
             return 0;
         }
@@ -2570,7 +2573,7 @@ int dlssg_generate(VkCommandBuffer cmd, VkImage back, VkImageView back_view, con
         const NVSDK_NGX_Result r = NGX_VK_EVALUATE_DLSSG(cmd, s.fg_feature, s.fg_params, &ep, &op);
         note_work();
         if (NVSDK_NGX_FAILED(r)) {
-            logf("vk: NVIDIA DLSS Frame Generation: its evaluation failed (%#x): ReLink's frames from now on", (unsigned)r);
+            logf("vk: NVIDIA DLSS Frame Generation: its evaluation failed (%#x): Timeless Aether's frames from now on", (unsigned)r);
             s.fg_failed = true;
             return 0;   // (the caller makes its own over whatever was written)
         }
@@ -2591,7 +2594,7 @@ void dlssg_status(char* b, size_t n) {
     std::lock_guard lk(s.mu);
     const uint64_t made = s.fg_frames - s.fg_status_frames, missed = s.fg_missed - s.fg_status_missed;
     if (!made && !missed) return;
-    snprintf(b, n, "; DLSS Frame Generation%s: %llu frames given to it, %llu without this frame's inputs (ReLink's made)",
+    snprintf(b, n, "; DLSS Frame Generation%s: %llu frames given to it, %llu without this frame's inputs (Timeless Aether's made)",
              fg_stub() ? " (stub)" : "", (unsigned long long)made, (unsigned long long)missed);
     s.fg_status_frames = s.fg_frames, s.fg_status_missed = s.fg_missed;
 }

@@ -3,26 +3,49 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
-using static ReLink.Texts;
+using static TimelessAether.Texts;
 
-namespace ReLink;
+namespace TimelessAether;
 
-/// Updates. A release holds the small setup (ReLink-Setup.exe) and the list of parts it reads (relink-setup.txt). The setup
+/// Updates. A release holds the small setup (TimelessAether-Setup.exe) and the list of parts it reads (timeless-aether-setup.txt). The setup
 /// downloads only the parts that changed since the version installed, checks them, and starts the new launcher with the
 /// arguments it was given; the launcher then builds the game folder again from the game files the folder keeps
 /// (nx2/make_game.py --update), compiling only what changed.
 static class Updater
 {
     const string Latest = "https://api.github.com/repos/" + Repo + "/releases/latest";
-    const string SetupAsset = "ReLinkR-Setup.exe";   // (ReLink-R: the release's name for it; the copy beside the app keeps ReLink-Setup.exe)
-    const string SetupList = "relink-setup.txt";
+    const string SetupAsset = "TimelessAether-Setup.exe";   // (Timeless Aether: the release's name for it; the copy beside the app keeps ReLink-Setup.exe)
+    const string SetupList = "timeless-aether-setup.txt";
     static readonly TimeSpan[] RetryDelays = { TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(6), TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(20) };
 
     static HttpClient Client(TimeSpan timeout)
     {
         var http = new HttpClient { Timeout = timeout };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("ReLink");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("TimelessAether");
         return http;
+    }
+
+    /// (Timeless Aether 0.1.1) Whether release <latest> is newer than version <have>, so that only a newer one is ever offered:
+    /// "v1.2.3", "v1.2.3-dev" (below v1.2.3) and git describe's "v1.2.3[-dev]-N-g<sha>" (N commits after that tag: above it).
+    /// Before 0.1.1 any different tag was offered, an older one too. Unreadable: newer only when the text differs (as before)
+    public static bool IsNewer(string? latest, string? have)
+    {
+        if (latest == null) return false;
+        if (have == null) return true;
+        var a = VersionKey(latest);
+        var b = VersionKey(have);
+        if (a == null || b == null) return latest != have;
+        for (var i = 0; i < a.Length; i++)
+            if (a[i] != b[i]) return a[i] > b[i];
+        return false;
+    }
+
+    static long[]? VersionKey(string v)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(v.Trim(), @"^v?(\d+)\.(\d+)\.(\d+)(-[A-Za-z][A-Za-z0-9.]*)?(?:-(\d+)-g[0-9a-f]+)?$");
+        if (!m.Success) return null;
+        return new long[] { long.Parse(m.Groups[1].Value), long.Parse(m.Groups[2].Value), long.Parse(m.Groups[3].Value),
+                            m.Groups[4].Success ? 0 : 1, m.Groups[5].Success ? long.Parse(m.Groups[5].Value) : 0 };
     }
 
     public static void FromCommandLine(MainWindow w)
@@ -96,7 +119,7 @@ static class Updater
         var cache = Path.Combine(Storage.Base, "update");
         Directory.CreateDirectory(cache);
         var setup = Path.Combine(cache, SetupAsset);
-        w.Note(L("Téléchargement du nouveau ReLink", "Downloading the new ReLink"));
+        w.Note(L("Téléchargement du nouveau Timeless Aether", "Downloading the new Timeless Aether"));
         await DownloadWithRetries(w, http, setupUrl, setupApiUrl, setup, setupSize, token);
         var si = new ProcessStartInfo(setup) { UseShellExecute = false, WorkingDirectory = cache };
         foreach (var arg in args) si.ArgumentList.Add(arg);
@@ -112,7 +135,7 @@ static class Updater
         var tools = Tools.Find();
         if (tools == null)
         {
-            w.DownloadFailed(L("Les outils de ReLink sont introuvables à côté de cette application.", "ReLink's tools were not found next to this app."));
+            w.DownloadFailed(L("Les outils de Timeless Aether sont introuvables à côté de cette application.", "Timeless Aether's tools were not found next to this app."));
             return;
         }
         // (just downloaded, but another release than asked for: GitHub's latest link lags right after a publish, and building here

@@ -1,7 +1,7 @@
-"""(ReLink-R 0.0.14) The keyboard button prompts: which of Kenney's glyphs each key shows. Data only, standard library.
+"""(Timeless Aether 0.0.14) The keyboard button prompts: which of Kenney's glyphs each key shows. Data only, standard library.
 
 After Hookshot nx2/prompt_keys.py (b2456c66, #2435, J; co-authored by Needicla and Claude Opus 5.5) as HeyListen took it
-(433c43a0), GPL-3.0: the same key table. ReLink-R's bindings are Windows virtual-key codes (relink_options.ini key_<button>=<first>,
+(433c43a0), GPL-3.0: the same key table. Timeless Aether's bindings are Windows virtual-key codes (relink_options.ini key_<button>=<first>,
 <second>; host/nn_hid.c), as Hookshot's are. nx2/button_glyphs.py puts each key's glyph in the keyboard font at KEY_BASE + its
 code, and host/prompts.c points each Switch button's code point at the glyph of the first key bound to it.
 """

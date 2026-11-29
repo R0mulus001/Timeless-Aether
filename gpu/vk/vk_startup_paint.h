@@ -1,7 +1,7 @@
-// (relink, ReLink-R) The start-up screen's picture (vk_menu.cpp draws it, vk_main.cpp says what is in it): a sword drawn out of a
+// (relink, Timeless Aether) The start-up screen's picture (vk_menu.cpp draws it, vk_main.cpp says what is in it): a sword drawn out of a
 // stone pedestal while the shaders are prepared. On a violet night with twinkling stars, the sword stands in the pedestal's slot
 // with only its hilt out; as the start goes on it rises out of the stone, and a gold light grows behind it and pools on the
-// stone. When a long start is over the sword finishes coming out and the light pulses, and the game starts. (ReLink-R 0.0.3,
+// stone. When a long start is over the sword finishes coming out and the light pulses, and the game starts. (Timeless Aether 0.0.3,
 // the drafts) The logo at the top left; at the bottom left what is being done in spaced gold capitals, the number large with
 // the time left at the right, a gold bar as far as the sword is out, and one line on why the wait. The night and its faint
 // rays are kept between frames; the stars, the pedestal, the sword, the bar and the text are drawn over a copy each frame. Pixels are written straight into the 32-bit bitmap; the text is GDI in
@@ -203,7 +203,7 @@ inline void box(uint32_t* px, int w, int h, float x, float y, float bw, float bh
     }
 }
 /// A trapezoid from y0 to y1, its left and right edges going from (l0, r0) at y0 to (l1, r1) at y1, its colour from top to
-/// bottom colour(t); soft left and right edges (ReLink-R: the pedestal and the blade)
+/// bottom colour(t); soft left and right edges (Timeless Aether: the pedestal and the blade)
 template <class Colour>
 inline void trap(uint32_t* px, int w, int h, float y0, float y1, float l0, float r0, float l1, float r1, Colour colour, float a) {
     if (a <= 0 || y1 <= y0) return;
@@ -299,7 +299,7 @@ inline void paint_backdrop(Backdrop& bd, int w, int h) {
     bd.px.assign((size_t)w * h, 0);
     const Rgb inner = hex(0x3B2E92), mid = hex(0x1E1A4A), outer = hex(0x0B0A1C), ray = hex(0xE2BE5A);
     const float cx = 0.5f * (float)w, cy = 0.36f * (float)h;
-    // (ReLink-R 0.0.3: the rays fan out from behind the sword, at (340, 120) of the 680 x 383 frame paint_startup_view lays out)
+    // (Timeless Aether 0.0.3: the rays fan out from behind the sword, at (340, 120) of the 680 x 383 frame paint_startup_view lays out)
     const float m = std::min((float)w / 680.0f, (float)h / 383.0f), rx = 0.5f * (float)w, ry = ((float)h - 383.0f * m) / 2 + 120 * m;
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
@@ -340,7 +340,7 @@ inline bool startup_fonts() {
 /// The ground kept between frames (the painter's thread alone draws; vk_menu.cpp lets it go when the game starts)
 inline startup_art::Backdrop startup_backdrop;
 
-/// The screen into dc, the whole w x h window: a sword drawn out of a stone pedestal as the start goes on (ReLink-R).
+/// The screen into dc, the whole w x h window: a sword drawn out of a stone pedestal as the start goes on (Timeless Aether).
 /// bits: the bitmap's pixels (32-bit, top-down, w wide); null (a test without them): the text alone. pct is not used
 inline void paint_startup_view(HDC dc, uint32_t w, uint32_t h, int pct, const StartupView& v, uint32_t* bits = nullptr) {
     using namespace startup_gdi;
@@ -377,7 +377,7 @@ inline void paint_startup_view(HDC dc, uint32_t w, uint32_t h, int pct, const St
         for (uint32_t i = 0; i < 70; i++) {
             const uint32_t hsh = hash32(i * 2654435761u + 17);
             const float sx = (float)(hsh % 680), sy = (float)((hsh >> 10) % 220), ph = (float)((hsh >> 20) & 255) / 40.0f;
-            if (sx < 160 && sy < 62) continue;   // (ReLink-R 0.0.3: none over the logo at the top left)
+            if (sx < 160 && sy < 62) continue;   // (Timeless Aether 0.0.3: none over the logo at the top left)
             const float tw = 0.25f + 0.75f * (0.5f + 0.5f * std::sin(t * 1.7f + ph));
             const float rr = (0.6f + (float)((hsh >> 28) & 3) * 0.35f) * m;
             ellipse(bits, W, H, X(sx), Y(sy), rr, rr, 0, (hsh & 3) == 0 ? pale : hex(0xDCD6FF), 0.85f * tw);
@@ -411,7 +411,7 @@ inline void paint_startup_view(HDC dc, uint32_t w, uint32_t h, int pct, const St
             const float g = std::fmod(t / 2.8f, 1.0f), gy = T + 40 + 105 * g;
             glow(bits, W, HC, X(sx0 + 2), Y(gy), 9 * m, pale, 0.5f * std::sin(3.14159f * g));
         }
-        // (ReLink-R 0.0.3) the logo at the top left: the same sword, small, beside the name
+        // (Timeless Aether 0.0.3) the logo at the top left: the same sword, small, beside the name
         sword(bits, W, H, X, Y, m, 38, 22, 0.21f, false);
         // the bar at the bottom: gold as far as the sword is out of the stone, while there is a number
         if (!v.label.empty() && !v.pct.empty()) {
@@ -440,11 +440,11 @@ inline void paint_startup_view(HDC dc, uint32_t w, uint32_t h, int pct, const St
     int at = (int)X(52);
     const int name_base = (int)Y(43);
     SetTextColor(dc, RGB(0xEE, 0xEB, 0xFA));
-    TextOutA(dc, at, name_base, "ReLink", 6);
-    at += text_w(dc, "ReLink");
+    TextOutA(dc, at, name_base, "Timeless", 8);   // (Timeless Aether 0.1.1: "Aether" gold, as -R was)
+    at += text_w(dc, "Timeless ");
     SetTextColor(dc, RGB(0xE2, 0xBE, 0x5A));
-    TextOutA(dc, at, name_base, "-R", 2);
-    at += text_w(dc, "-R");
+    TextOutA(dc, at, name_base, "Aether", 6);
+    at += text_w(dc, "Aether");
     if (!v.version.empty()) {
         SelectObject(dc, ver_f);
         SetTextColor(dc, RGB(0x8F, 0x89, 0xB8));

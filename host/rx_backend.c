@@ -266,16 +266,16 @@ static const MkwVkRenderer *load_vulkan(const char *dll) {
         /* (relink, issue 23) Two of a player's logs: relink_vk.dll "did not load (126)" and no SDL either, the game started
            from a folder without them (the libraries are in bin\ since the launcher), and a window that stayed black for good
            with nothing on screen to say why. Said in plain words, and in a box (not while shaders are prepared) */
-        hos_log("rx: the renderer could not be loaded (%s): nothing will be drawn. Start the game from ReLink (the launcher), "
+        hos_log("rx: the renderer could not be loaded (%s): nothing will be drawn. Start the game from Timeless Aether (the launcher), "
                 "or install the game again there", err == ERROR_MOD_NOT_FOUND ? "the file or a library it needs is missing"
                                                  : err == ERROR_BAD_EXE_FORMAT ? "the file is damaged" : "Windows refused it");
         if (!preparing_shaders && !getenv("HOS_HEADLESS") && strcmp(dll, "relink_vk.dll") == 0) {
             char text[MAX_PATH + 512];
             snprintf(text, sizeof text,
-                     "ReLink's renderer could not be loaded:\n\n%s\n(Windows error %lu)\n\nThe window would stay black. Start the "
-                     "game from ReLink (the launcher), not from a copy of relink-game.exe elsewhere; if it still happens, use "
-                     "Update in ReLink, or install the game again from it.", path, err);
-            MessageBoxA(NULL, text, "Project ReLink", MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+                     "Timeless Aether's renderer could not be loaded:\n\n%s\n(Windows error %lu)\n\nThe window would stay black. Start the "
+                     "game from Timeless Aether (the launcher), not from a copy of TimelessAether-Game.exe elsewhere; if it still happens, use "
+                     "Update in Timeless Aether, or install the game again from it.", path, err);
+            MessageBoxA(NULL, text, "Timeless Aether", MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
         }
 #endif
         return NULL;

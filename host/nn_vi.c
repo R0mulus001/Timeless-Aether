@@ -153,7 +153,7 @@ static int display_hz(void) {
     static HWND window;
     static HMONITOR monitor;
     if (hz && ++calls % 120) return hz;
-    if (!window) window = FindWindowA("ReLinkR", NULL);   /* (host/display.c's window class) */
+    if (!window) window = FindWindowA("TimelessAether", NULL);   /* (host/display.c's window class) */
     HMONITOR m = window ? MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY) : NULL;
     if (hz && m == monitor) return hz;
     monitor = m;
@@ -718,7 +718,7 @@ void hos_vi_native_presented(void) {
     /* (present-to-present intervals of the window, in buckets: which frames miss their vsync) */
     static int64_t last_present;
     static int hist[6];
-    /* (ReLink-R 0.0.12, the 60 FPS plan's Phase 0) HOS_FRAME_STATS (on; =0 off): the window's intervals by millisecond too
+    /* (Timeless Aether 0.0.12, the 60 FPS plan's Phase 0) HOS_FRAME_STATS (on; =0 off): the window's intervals by millisecond too
        (floored, 100 and over in one bin), the frames over 20 and 50 ms and the longest, for the plan's acceptance numbers
        (1 % low, frames over 20 ms, none over 50 ms): the buckets above have no edge at 20 or 50 ms.
        tools/bench/relink_log.py merges the bins of a scene's windows */
@@ -758,7 +758,7 @@ void hos_vi_native_presented(void) {
         hos_log("vi: present intervals: <15.5 ms %d, 15.5-17.8 %d, 17.8-22 %d, 22-30 %d, 30-40 %d, over 40 %d", hist[0],
                 hist[1], hist[2], hist[3], hist[4], hist[5]);
         memset(hist, 0, sizeof hist);
-        if (frame_stats) {   /* (ReLink-R 0.0.12, HOS_FRAME_STATS) */
+        if (frame_stats) {   /* (Timeless Aether 0.0.12, HOS_FRAME_STATS) */
             int total = 0, acc = 0, p99 = 0, k = 0;
             char bins[1024];
             bins[0] = 0;

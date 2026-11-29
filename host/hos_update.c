@@ -13,8 +13,8 @@
 #include <string.h>
 
 #define UPDATE_HOST L"api.github.com"
-#define UPDATE_PATH L"/repos/R0mulus001/ReLink-R/releases/latest"
-#define RELEASES_PAGE L"https://github.com/R0mulus001/ReLink-R/releases/latest"
+#define UPDATE_PATH L"/repos/R0mulus001/Timeless-Aether/releases/latest"
+#define RELEASES_PAGE L"https://github.com/R0mulus001/Timeless-Aether/releases/latest"
 
 /* (a line "name=value" of a small text file, in UTF-8: its value, trimmed) */
 static int read_value(const wchar_t *path, const char *name, char *out, size_t cap) {
@@ -39,10 +39,35 @@ static int read_value(const wchar_t *path, const char *name, char *out, size_t c
     return found;
 }
 
+/* (Timeless Aether 0.1.1) Whether release <a> is newer than version <b>: "v1.2.3", "v1.2.3-dev" (below v1.2.3) and git describe's
+   "v1.2.3[-dev]-N-g<sha>" (N commits after that tag: above it); launcher/Updater.cs IsNewer, the same rule. Before 0.1.1 any
+   different tag was offered, an older one too. Unreadable: newer when the texts differ, as before */
+static int version_key(const char *v, long long k[5]) {
+    int n = 0, used = 0;
+    if (*v == 'v') v++;
+    if (sscanf(v, "%lld.%lld.%lld%n", &k[0], &k[1], &k[2], &used) != 3) return 0;
+    v += used;
+    k[3] = 1, k[4] = 0;
+    if (*v == '-' && ((v[1] >= 'a' && v[1] <= 'z') || (v[1] >= 'A' && v[1] <= 'Z'))) {   /* (a pre-release: -dev, -rc1) */
+        k[3] = 0;
+        v++;
+        while (*v && *v != '-') v++;
+    }
+    if (*v == '-' && sscanf(v + 1, "%lld-g%*[0-9a-f]%n", &k[4], &n) == 1 && n > 0) v += 1 + n;
+    return *v == 0;
+}
+static int version_newer(const char *a, const char *b) {
+    long long ka[5], kb[5];
+    if (!version_key(a, ka) || !version_key(b, kb)) return strcmp(a, b) != 0;
+    for (int i = 0; i < 5; i++)
+        if (ka[i] != kb[i]) return ka[i] > kb[i];
+    return 0;
+}
+
 /* (the latest release's tag, from GitHub's API: "tag_name":"...") */
 static int latest_tag(char *tag, size_t cap) {
     int ok = 0;
-    HINTERNET s = WinHttpOpen(L"ReLink-update-check", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    HINTERNET s = WinHttpOpen(L"TimelessAether-update-check", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!s) return 0;
     WinHttpSetTimeouts(s, 2500, 2500, 2500, 3000);
     HINTERNET c = WinHttpConnect(s, UPDATE_HOST, INTERNET_DEFAULT_HTTPS_PORT, 0);
@@ -96,7 +121,7 @@ void hos_update_check(void) {
         return;
     }
     fprintf(stderr, "update: this folder is %s, the latest release is %s\n", have, tag);
-    if (!strcmp(tag, have) || !strcmp(tag, skipped)) return;
+    if (!strcmp(tag, have) || !strcmp(tag, skipped) || !version_newer(tag, have)) return;   /* (0.1.1: only a newer one) */
 
     wchar_t wtag[128], whave[128], wbuilder[MAX_PATH], text[2048];
     MultiByteToWideChar(CP_UTF8, 0, tag, -1, wtag, 128);
@@ -107,18 +132,18 @@ void hos_update_check(void) {
                             GetFileAttributesW(wbuilder) != INVALID_FILE_ATTRIBUTES;
     if (has_builder)
         _snwprintf(text, 2048,
-                   L"A new version of ReLink is out: %ls (this game is %ls).\n\n"
-                   L"Update now? The game closes, and ReLink downloads the new version and builds this game folder again from the "
+                   L"A new version of Timeless Aether is out: %ls (this game is %ls).\n\n"
+                   L"Update now? The game closes, and Timeless Aether downloads the new version and builds this game folder again from the "
                    L"game files it keeps. That takes about as long as your first build. Your saves and settings stay.\n\n"
                    L"Yes: update now\nNo: not now (asked again next time)\nCancel: skip this version",
                    wtag, whave);
     else
         _snwprintf(text, 2048,
-                   L"A new version of ReLink is out: %ls (this game is %ls).\n\n"
-                   L"The ReLink launcher that made this folder was not found, so it can't update by itself. Open the download page?\n\n"
+                   L"A new version of Timeless Aether is out: %ls (this game is %ls).\n\n"
+                   L"The Timeless Aether launcher that made this folder was not found, so it can't update by itself. Open the download page?\n\n"
                    L"Yes: open the page\nNo: not now (asked again next time)\nCancel: skip this version",
                    wtag, whave);
-    const int answer = MessageBoxW(NULL, text, L"ReLink update", MB_YESNOCANCEL | MB_ICONINFORMATION | MB_TOPMOST | MB_SETFOREGROUND);
+    const int answer = MessageBoxW(NULL, text, L"Timeless Aether update", MB_YESNOCANCEL | MB_ICONINFORMATION | MB_TOPMOST | MB_SETFOREGROUND);
     if (answer == IDCANCEL) {
         wchar_t user[MAX_PATH + 16];
         _snwprintf(user, MAX_PATH + 16, L"%ls\\user", dir);
@@ -142,11 +167,11 @@ void hos_update_check(void) {
     if ((INT_PTR)ShellExecuteW(NULL, L"open", wbuilder, args, slash ? wdir : NULL, SW_SHOWNORMAL) > 32) {
         void hos_log_flush(void);
         hos_log_flush();   /* (the lines logged before, queued: host/hos_thread.c log_queue) */
-        fprintf(stderr, "update: ReLink started to update to %s; the game closes\n", tag);
+        fprintf(stderr, "update: Timeless Aether started to update to %s; the game closes\n", tag);
         fflush(stderr);
         ExitProcess(0);
     }
-    MessageBoxW(NULL, L"ReLink could not be started. The game starts as it is.", L"ReLink update", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+    MessageBoxW(NULL, L"Timeless Aether could not be started. The game starts as it is.", L"Timeless Aether update", MB_OK | MB_ICONWARNING | MB_TOPMOST);
 }
 #elif defined(__linux__)
 #include "hos_paths.h"
@@ -215,12 +240,12 @@ static int pipe_tag(const char *cmd, char *tag, size_t cap) {
 }
 
 static int latest_tag(char *tag, size_t cap) {
-    if (pipe_tag("curl -fsSL --max-time 4 --retry 2 -A ReLink-update-check "
+    if (pipe_tag("curl -fsSL --max-time 4 --retry 2 -A TimelessAether-update-check "
                  "-H \"Accept: application/vnd.github+json\" "
-                 "https://api.github.com/repos/R0mulus001/ReLink-R/releases/latest 2>/dev/null", tag, cap))
+                 "https://api.github.com/repos/R0mulus001/Timeless-Aether/releases/latest 2>/dev/null", tag, cap))
         return 1;
-    return pipe_tag("curl -fsSL --max-time 8 --retry 2 -A ReLink-update-check "
-                    "https://github.com/R0mulus001/ReLink-R/releases/latest/download/relink-linux.txt 2>/dev/null", tag, cap);
+    return pipe_tag("curl -fsSL --max-time 8 --retry 2 -A TimelessAether-update-check "
+                    "https://github.com/R0mulus001/Timeless-Aether/releases/latest/download/relink-linux.txt 2>/dev/null", tag, cap);
 }
 
 /* the builder an update installed (builder/linux/linux_update.py): <data>/relink/builder/versions/<current>/AppRun. The
@@ -265,17 +290,17 @@ void hos_update_check(void) {
         return;
     }
     fprintf(stderr, "update: this folder is %s, the latest release is %s\n", have, tag);
-    if (!strcmp(tag, have) || !strcmp(tag, skipped)) return;
+    if (!strcmp(tag, have) || !strcmp(tag, skipped) || !version_newer(tag, have)) return;   /* (0.1.1: only a newer one) */
     snprintf(path, sizeof path, "%srelink_version.txt", dir);
     const int has_builder = installed_builder(builder, sizeof builder) ||
                             (read_value(path, "builder", builder, sizeof builder) && access(builder, X_OK) == 0);
     char text[1600], cmd[4096];
     snprintf(text, sizeof text,
              has_builder
-                 ? "A new version of ReLink is out: %s (this game is %s). Update now? The game closes, and ReLink downloads only what changed and builds this folder again. Your saves and settings stay."
-                 : "A new version of ReLink is out: %s (this game is %s). The builder that made this folder was not found. Open the download page?",
+                 ? "A new version of Timeless Aether is out: %s (this game is %s). Update now? The game closes, and Timeless Aether downloads only what changed and builds this folder again. Your saves and settings stay."
+                 : "A new version of Timeless Aether is out: %s (this game is %s). The builder that made this folder was not found. Open the download page?",
              tag, have);
-    snprintf(cmd, sizeof cmd, "zenity --list --title=ReLink --hide-header --column= --text='%s' 'Update now' 'Not now' 'Skip this version'", text);
+    snprintf(cmd, sizeof cmd, "zenity --list --title=Timeless Aether --hide-header --column= --text='%s' 'Update now' 'Not now' 'Skip this version'", text);
     FILE *pick = popen(cmd, "r");
     if (!pick) return;
     char answer[64] = "";
@@ -292,7 +317,7 @@ void hos_update_check(void) {
     if (strncmp(answer, "Update", 6)) return;
     if (!has_builder) {
         if (fork() == 0) {
-            execlp("xdg-open", "xdg-open", "https://github.com/R0mulus001/ReLink-R/releases/latest", (char *)0);
+            execlp("xdg-open", "xdg-open", "https://github.com/R0mulus001/Timeless-Aether/releases/latest", (char *)0);
             _exit(127);
         }
         return;
@@ -303,7 +328,7 @@ void hos_update_check(void) {
         _exit(127);
     }
     if (pid > 0) {
-        fprintf(stderr, "update: ReLink started to update to %s; the game closes\n", tag);
+        fprintf(stderr, "update: Timeless Aether started to update to %s; the game closes\n", tag);
         fflush(stderr);
         _exit(0);
     }

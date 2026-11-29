@@ -1,5 +1,5 @@
-"""ReLink-R's icon and logo, drawn from one sword (the 0.0.3-dev drafts): launcher/app.ico (the launcher and the game, through
-nx2/make_icon.py), launcher/setup/relink.ico (ReLinkR-Setup.exe) and assets/relink.png (the logo the game folder gets).
+"""Timeless Aether's icon and logo, drawn from one sword (the 0.0.3-dev drafts): launcher/app.ico (the launcher and the game, through
+nx2/make_icon.py), launcher/setup/relink.ico (TimelessAether-Setup.exe) and assets/relink.png (the logo the game folder gets).
 
 The violet square with round corners, the sword standing in it. The grip is dark on the violet, so the hilt reads as one piece
 from the guard to the pommel at every size; the blade, the grip and the guard each start a little under the part drawn over

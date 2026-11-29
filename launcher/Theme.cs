@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// The launcher's look: light (the cartridge's cream label, the default) or dark (the same cartridge in dark plastic). Chosen on
 /// the Game page and kept in launcher.ini (theme=); RELINK_THEME=light or dark chooses for one run, for tests and pictures. Read once, when the
@@ -50,7 +50,7 @@ static class Theme
     /// App.xaml's colours replaced by the dark theme's, before the window is made
     public static void Apply(ResourceDictionary r)
     {
-        // (ReLink-R) one look, ReLink-R's night violet and gold (App.xaml): Project ReLink's light and dark cartridges are not used,
+        // (Timeless Aether) one look, Timeless Aether's night violet and gold (App.xaml): Project ReLink's light and dark cartridges are not used,
         // and its Launcher look row is not shown (Home.cs)
         return;
 #pragma warning disable CS0162

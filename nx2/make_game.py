@@ -47,7 +47,7 @@ import toolchain as _toolchain
 LINUX, CROSS = not _toolchain.windows(), _toolchain.windows() and os.name != "nt"
 # (SDL2.dll is sdl2-compat: it loads SDL3.dll from beside the exe. Left out of bin\ since v2.0.0, it said "Failed loading SDL3
 # library" three times and no controller worked: Discord #bug-reporting, 11-08)
-BESIDE = ["relink", "relink_vk.so", "libSDL2-2.0.so.0"] if LINUX else ["relink-game.exe", "relink_vk.dll", "SDL2.dll", "SDL3.dll", "wgpu_native.dll", "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll", "amd_fidelityfx_vk.dll", "LICENSE-FidelityFX.txt"]
+BESIDE = ["relink", "relink_vk.so", "libSDL2-2.0.so.0"] if LINUX else ["TimelessAether-Game.exe", "relink_vk.dll", "SDL2.dll", "SDL3.dll", "wgpu_native.dll", "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll", "amd_fidelityfx_vk.dll", "LICENSE-FidelityFX.txt"]
 LANGUAGES = [("en-US", "English (US)"), ("en-GB", "English (UK)"), ("fr", "French (France)"), ("fr-CA", "French (Canada)"), ("de", "German"),
              ("it", "Italian"), ("es", "Spanish (Spain)"), ("es-419", "Spanish (Latin America)"), ("pt-BR", "Portuguese (Brazil)"), ("nl", "Dutch"),
              ("pl", "Polish"), ("ru", "Russian"), ("ja", "Japanese"), ("ko", "Korean"), ("zh-Hans", "Chinese (Simplified)"),
@@ -645,7 +645,7 @@ def bundled_mingw():
                        if not os.path.isfile(os.path.join(here, "bin", n))]
             fail("Files of ReLink's own compiler are missing (%s in %s). Your antivirus most likely removed them "
                  "(a false alarm on unsigned programs): restore them from its quarantine or allow the ReLink folder, "
-                 "then run ReLink-Setup.exe again and install. Visual Studio is not needed."
+                 "then run TimelessAether-Setup.exe again and install. Visual Studio is not needed."
                  % (", ".join(missing) or "bin", os.path.join(here, "bin")))
     return os.environ.get("RELINK_MINGW", "")
 
@@ -657,7 +657,7 @@ def check_mingw():
     cc = toolchain.find("clang")   # (RELINK_MINGW's, else the one toolchain.py finds: the same as the build uses)
     if not os.path.isfile(cc):   # (RELINK_MINGW set to a folder without the compiler: said here, not as a silent SystemExit)
         fail("ReLink's own compiler was not found at %s. Set RELINK_MINGW to an llvm-mingw folder, or run "
-             "ReLink-Setup.exe again from a folder your antivirus allows." % cc)
+             "TimelessAether-Setup.exe again from a folder your antivirus allows." % cc)
     with tempfile.TemporaryDirectory() as d:
         src = os.path.join(d, "t.c")
         with open(src, "w") as f:
@@ -1264,9 +1264,20 @@ def game_path(a):
         a.exefs, a.romfs = exefs, romfs
     else:
         fail("Your copy of the game was not found at %s." % path)
-    builder = os.path.join(os.path.dirname(ROOT), "ReLink.exe")
+    builder = os.path.join(os.path.dirname(ROOT), "TimelessAether.exe")   # (Timeless Aether 0.1.1; ReLink.exe before)
+    if not os.path.isfile(builder):
+        builder = os.path.join(os.path.dirname(ROOT), "ReLink.exe")
     if os.name == "nt" and not os.environ.get("RELINK_BUILDER_EXE") and os.path.isfile(builder):
         os.environ["RELINK_BUILDER_EXE"] = builder
+
+
+def app_base():
+    """(Timeless Aether 0.1.1) %LOCALAPPDATA%\\Timeless Aether, or the ReLink-R folder a PC already has (launcher/Storage.cs Base)"""
+    if os.environ.get("TIMELESS_AETHER_SETUP_BASE"):   # (a test install's folder: never the real one)
+        return os.environ["TIMELESS_AETHER_SETUP_BASE"]
+    root = os.environ.get("LOCALAPPDATA", ROOT)
+    now, old = os.path.join(root, "Timeless Aether"), os.path.join(root, "ReLink-R")
+    return old if not os.path.isdir(now) and os.path.isdir(old) else now
 
 
 def parse_args():
@@ -1280,7 +1291,7 @@ def parse_args():
     p.add_argument("--out")
     p.add_argument("--work", default=os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
                                                   "relink-builder-windows" if CROSS else "relink-builder")   # (the objects apart)
-                   if os.name != "nt" else os.path.join(os.environ.get("LOCALAPPDATA", ROOT), "ReLink-R"))
+                   if os.name != "nt" else app_base())
     # (RELINK_JOBS: fewer compilers on a PC short of memory; the AppImage's builds pass no --jobs)
     p.add_argument("--jobs", type=int)
     p.add_argument("--language", default="en-US", help="the game's language: a code from LANGUAGES, written to language.txt")
@@ -1643,11 +1654,14 @@ def main(a=None):
     # (Windows) ReLink.exe in the folder is the game's launcher: the small setup, which opens the installed launcher for this
     # folder (Play, the settings, and Update when a newer release is out: launcher/setup/setup.c launch mode), or starts the game
     # when no launcher is installed. The game (relink-game.exe) and its DLLs are in bin\; its files (image.bin, romfs, saves,
-    # settings, caches) stay in the folder (host/hos_paths.h). Without the setup (a development build) relink-game.exe is in the folder
+    # settings, caches) stay in the folder (host/hos_paths.h). Without the setup (a development build) TimelessAether-Game.exe is in the folder
     staged = []
     # (Linux) the same launcher, as a script, when this is a packaged builder (the AppImage sets RELINK_TOOLS). A source
     # checkout leaves relink in the folder, as a development build on Windows does when the setup exe is not beside it
-    launcher = os.path.join(os.path.dirname(os.path.abspath(ROOT)), "ReLink-Setup.exe")
+    # (Timeless Aether 0.1.1: the package's setup is TimelessAether-Setup.exe; ReLink-Setup.exe in a package before it)
+    launcher = os.path.join(os.path.dirname(os.path.abspath(ROOT)), "TimelessAether-Setup.exe")
+    if not os.path.isfile(launcher):
+        launcher = os.path.join(os.path.dirname(os.path.abspath(ROOT)), "ReLink-Setup.exe")
     if LINUX:
         script = os.path.join(ROOT, "builder", "linux", "relink-folder")
         launcher = script if os.environ.get("RELINK_TOOLS") and os.path.isfile(script) else None
@@ -1666,7 +1680,7 @@ def main(a=None):
             staged.append((src, os.path.join(game_dir, n)))
     staged.append((os.path.join(work, "sa", "image", "image.bin"), os.path.join(out, "image.bin")))
     if launcher:
-        staged.append((launcher, os.path.join(out, "ReLink.exe")))   # (the folder's small launcher; the game is bin\\relink-game.exe)
+        staged.append((launcher, os.path.join(out, "TimelessAether.exe")))   # (the folder's small launcher; the game is bin\\TimelessAether-Game.exe)
     for src, dst in staged:
         try:
             if os.path.exists(dst + ".new"):
@@ -1680,7 +1694,7 @@ def main(a=None):
         try:
             os.replace(dst + ".new", dst)   # (linux: a running copy keeps its own file; windows: a running exe cannot be replaced)
         except PermissionError:
-            fail("Could not replace %s. Close any running copy of ReLink and check that the file and folder are writable, then retry. "
+            fail("Could not replace %s. Close any running copy of Timeless Aether and check that the file and folder are writable, then retry. "
                  "Staged replacements remain beside the installed files; the compiled source remains at %s." % (dst, src))
     # (exefs mods) what this game was built with, beside it: the hash the game and the launcher compare with the mods folder's
     # patch files, then a line for each patch applied or left out and what the lift found (nx2/exefs_mods.py). Written only
@@ -1695,7 +1709,10 @@ def main(a=None):
     exefs_mods.write_report(out, patched, lift_notes)
     if launcher:   # (a folder built before the launcher: its libraries left the folder for bin\; relink is the launcher now)
         stale = [] if LINUX else sorted(f for f in os.listdir(out) if f.endswith(".dll") and f.startswith(("av", "sw")))
-        for n in BESIDE + stale + ["relink-game.map", "relink-game.exe"]:
+        # (Timeless Aether 0.1.1: the names before it, in the folder and in bin\\: the old game and its map, and the old small launcher,
+        # which the new one replaces; the shortcuts are made again by the launcher)
+        old_bin = [] if LINUX else [os.path.join("bin", "relink-game.exe"), os.path.join("bin", "relink-game.map"), "ReLink.exe"]
+        for n in BESIDE + stale + ["relink-game.map", "relink-game.exe", "TimelessAether-Game.map"] + old_bin:
             try:
                 if os.path.isfile(os.path.join(out, n)):
                     os.remove(os.path.join(out, n))

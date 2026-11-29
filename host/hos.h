@@ -51,7 +51,7 @@ extern const char hos_main_build_id[];                 /* (gen/hos_image.c: main
 /* (oot-recomp) MKW's own hooks at fixed guest addresses (its frame pacer in nvn_native.c / nn_vi.c, its idle loop in
    hos_thread.c) run only when the lifted main is Mario Kart World's: any other game has other code there */
 int hos_game_is_mkw(void);
-#define HOS_GAME_TITLE "Project ReLink"
+#define HOS_GAME_TITLE "Timeless Aether"
 /* Used-memory answers with HOS_MEMINFO_MAPPED=1 include the heap and pages
    mapped through AllocateMemoryPages; legacy_heap preserves each old answer. */
 uint64_t hos_reported_used_memory(uint64_t base, int legacy_heap);
@@ -111,8 +111,8 @@ void hos_thread_start(HosThread *t);
 void hos_thread_join(HosThread *t);
 void hos_thread_destroy(HosThread *t);
 void hos_thread_set_name(HosThread *t, const char *name);
-int hos_thread_serial(const HosThread *t);   /* (ReLink-R 0.0.5) one of the frame's serial threads (game thread, Presentation Thread) */
-int64_t hos_spin_ns(void);   /* (ReLink-R 0.0.5) the calling thread's spin before a wait sleeps, ns (HOS_SPIN_US, HOS_SPIN_OTHER_US) */
+int hos_thread_serial(const HosThread *t);   /* (Timeless Aether 0.0.5) one of the frame's serial threads (game thread, Presentation Thread) */
+int64_t hos_spin_ns(void);   /* (Timeless Aether 0.0.5) the calling thread's spin before a wait sleeps, ns (HOS_SPIN_US, HOS_SPIN_OTHER_US) */
 void hos_thread_pin(void *h, const char *name);   /* HOS_PIN: host CPU affinity by thread name */
 int hos_game_cores(void);   /* totk_cores.c: HOS_GAME_CORES, or 0 */
 const char *hos_thread_name(HosThread *t);

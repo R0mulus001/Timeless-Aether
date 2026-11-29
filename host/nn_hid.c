@@ -337,7 +337,7 @@ static void live_input(void) {
                 if (!strncmp(line, "!flasharm", 9)) rx_flash_dark_arm();
                 extern volatile int hos_oot_live_action;   /* host/hos_main.c: "!cheat <action>", as the Cheats page sends */
                 if (!strncmp(line, "!cheat ", 7)) __atomic_store_n(&hos_oot_live_action, atoi(line + 7), __ATOMIC_RELAXED);
-                /* (ReLink-R 0.0.14, a test's: "!device keys" / "!device pad": the device in use set as a press of it would set it,
+                /* (Timeless Aether 0.0.14, a test's: "!device keys" / "!device pad": the device in use set as a press of it would set it,
                    for Auto's prompts while the game runs, host/prompts.c; scripted presses count as neither) */
                 void hos_input_device_set(int d);
                 if (!strncmp(line, "!device ", 8)) hos_input_device_set(!strncmp(line + 8, "pad", 3) ? 2 : 1);
@@ -519,7 +519,7 @@ static void binds_load(void) {
     if (changed) hos_log("hid: %d controls from relink_options.ini", changed);
     InterlockedExchange(&state, 2);
 }
-/* (ReLink-R 0.0.14, host/prompts.c: Auto's prompts) the device in use: HOS_DEVICE_KEYS or HOS_DEVICE_PAD, the last that pressed
+/* (Timeless Aether 0.0.14, host/prompts.c: Auto's prompts) the device in use: HOS_DEVICE_KEYS or HOS_DEVICE_PAD, the last that pressed
    or moved something; 0 until one did */
 #define HOS_DEVICE_KEYS 1
 #define HOS_DEVICE_PAD 2
@@ -587,7 +587,7 @@ static void xinput_load(int64_t now) {
     if (!x) x = LoadLibraryA("xinput9_1_0.dll");
     if (x) xinput_get = (XInputGetStateFn)GetProcAddress(x, "XInputGetState");
 }
-/* (ReLink-R 0.0.14, host/prompts.c: Auto button prompts) 1 when a controller is connected: an XInput pad in any slot, or a
+/* (Timeless Aether 0.0.14, host/prompts.c: Auto button prompts) 1 when a controller is connected: an XInput pad in any slot, or a
    controller SDL has open */
 int hos_pad_present(void) {
     xinput_load(hos_now_ns());
@@ -922,7 +922,7 @@ static void read_input(uint64_t *buttons, int32_t stick[4]) {
             *buttons |= pb;
             stick_max(stick, ps);
         }
-        /* (ReLink-R 0.0.14, host/prompts.c: Auto's prompts follow the device in use) a pad's button, or a stick past a
+        /* (Timeless Aether 0.0.14, host/prompts.c: Auto's prompts follow the device in use) a pad's button, or a stick past a
            quarter of its way */
         if (pb || abs(ps[0]) > 8192 || abs(ps[1]) > 8192 || abs(ps[2]) > 8192 || abs(ps[3]) > 8192)
             device_now(HOS_DEVICE_PAD);
@@ -930,7 +930,7 @@ static void read_input(uint64_t *buttons, int32_t stick[4]) {
     binds_load();   /* (the keys: key_default's, or relink_options.ini's; the mouse's buttons once its capture is known) */
     for (int i = 0; i < HOS_SW_N; i++)
         if (bound_down(i, 0)) *buttons |= 1ULL << i, device_now(HOS_DEVICE_KEYS);
-    for (int i = HOS_SW_N; i < HOS_KEY_N; i++)   /* (ReLink-R 0.0.14: the movement and camera keys count as the keyboard in use) */
+    for (int i = HOS_SW_N; i < HOS_KEY_N; i++)   /* (Timeless Aether 0.0.14: the movement and camera keys count as the keyboard in use) */
         if (bound_down(i, 0) || bound_down(i, 1)) device_now(HOS_DEVICE_KEYS);
     const int captured = mouse_input(buttons, stick);
     mouse_buttons_arm(captured);

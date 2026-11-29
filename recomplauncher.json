@@ -1,8 +1,8 @@
 {
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
-  "name": "ReLink-R",
-  "repo": "R0mulus001/ReLink-R",
+  "name": "Timeless Aether",
+  "repo": "R0mulus001/Timeless-Aether",
   "game": {
     "kind": "iso_or_folder",
     "label": "Your copy of The Legend of Zelda: Ocarina of Time for Nintendo Switch 2, with its update installed (program 0400486024DEC000, update v131072, build e0f3ccfa): its .nup file, or a folder holding its exefs and romfs folders. Other versions do not work.",
@@ -15,7 +15,7 @@
     "timeout": 14400
   },
   "start": {
-    "program": ["game/bin/relink-game.exe", "game/relink-game.exe"]
+    "program": ["game/bin/TimelessAether-Game.exe", "game/TimelessAether-Game.exe", "game/bin/relink-game.exe"]
   },
   "config": [
     {

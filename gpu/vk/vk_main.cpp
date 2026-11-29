@@ -178,15 +178,15 @@ void module_fault(const VkShaderModuleCreateInfo* ci) {
              "(%d so far)", ci ? (size_t)ci->codeSize : 0, saved[0] ? ", kept as " : "", saved, n);
     if (n != 1 || dev.offscreen || getenv("HOS_HEADLESS")) return;
     std::thread([name = std::string(dev.props.deviceName), old = !dev.mesh_shader] {
-        std::string text = "The graphics driver of your " + name + " crashed while ReLink handed it one of the game's shaders. "
-            "ReLink leaves such shaders out and goes on, but parts of the picture may be missing, and the driver may fail again.";
+        std::string text = "The graphics driver of your " + name + " crashed while Timeless Aether handed it one of the game's shaders. "
+            "Timeless Aether leaves such shaders out and goes on, but parts of the picture may be missing, and the driver may fail again.";
         if (old)
-            text += "\n\nThis card has no mesh shaders and is below what ReLink supports (NVIDIA GeForce RTX 20 series or newer, "
+            text += "\n\nThis card has no mesh shaders and is below what Timeless Aether supports (NVIDIA GeForce RTX 20 series or newer, "
                     "AMD Radeon RX 6000 series or newer, or Intel Arc). Updating its driver is worth a try, but it may not run "
                     "the game.";
-        text += "\n\nIf you report it on ReLink's GitHub page, please attach relink_log.txt and the relink_driver_fault_1.spv file "
+        text += "\n\nIf you report it on Timeless Aether's GitHub page, please attach relink_log.txt and the relink_driver_fault_1.spv file "
                 "from the game folder.";
-        MessageBoxA(nullptr, text.c_str(), "Project ReLink: graphics driver", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+        MessageBoxA(nullptr, text.c_str(), "Timeless Aether: graphics driver", MB_OK | MB_ICONWARNING | MB_TOPMOST);
     }).detach();
 }
 // (relink, 0.7.9.4) How many shader modules live and how much SPIR-V they were made from, every 2000 made; RX_VK_MODULE_COST=1:
@@ -689,7 +689,7 @@ bool create_device() {
     if (dev.task_mesh_fallback) logf("vk: native mesh shaders; the programs with a task stage run as compute shaders (RX_VK_MESH_FALLBACK_TASK_ONLY)");
     if (dev.mesh_fallback) logf("vk: no mesh shaders: task and mesh programs run as compute shaders (issue 640 fallback)");
     if (amd_gcn && !dev.mesh_shader)   // (relink, issue 43)
-        logf("vk: an AMD GCN GPU (Radeon RX 400 / 500 series or Vega: 64-lane subgroups only, no mesh shaders): below what ReLink "
+        logf("vk: an AMD GCN GPU (Radeon RX 400 / 500 series or Vega: 64-lane subgroups only, no mesh shaders): below what Timeless Aether "
              "supports (an RX 570's driver closed the game during its shader preparation, issue 43)");
     if (robust) logf("vk: robust buffer access %s", robust_ok ? "on" : "not supported");
     f.features.robustBufferAccess = robust_ok ? VK_TRUE : VK_FALSE;   // (off by default: the game's accesses stay in their buffers)
@@ -1278,7 +1278,7 @@ bool started_up() {
                         CloseHandle(input);
                     }
 #endif
-                    SetConsoleTitleA("Project ReLink");
+                    SetConsoleTitleA("Timeless Aether");
                     console = CreateFileA("CONOUT$", GENERIC_WRITE, FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
                     if (console == INVALID_HANDLE_VALUE) console = nullptr;
                 }
@@ -1444,7 +1444,7 @@ const MkwVkRenderer* mkwvk_init(const MkwVkHost* h) {
                 "uses for foliage, grass and many effects, so parts of the picture will be missing or broken.\n\nReLink needs a GPU "
                 "with mesh shaders: NVIDIA GeForce RTX 20 series or newer, AMD Radeon RX 6000 series or newer, or Intel Arc. If your "
                 "card is one of those, update its driver.";
-            MessageBoxA(nullptr, text.c_str(), "Project ReLink: graphics card", MB_OK | MB_ICONWARNING | MB_TOPMOST);
+            MessageBoxA(nullptr, text.c_str(), "Timeless Aether: graphics card", MB_OK | MB_ICONWARNING | MB_TOPMOST);
         }).detach();
 #endif
     }
@@ -1472,10 +1472,10 @@ void device_lost_notice() {
 #ifdef _WIN32
     if (dev.offscreen || getenv("HOS_HEADLESS")) return;   // (no window: shader preparation, tests)
     std::thread([name = std::string(dev.props.deviceName)] {
-        const std::string text = "The graphics card (" + name + ") stopped responding to ReLink (Vulkan: device lost), so the "
+        const std::string text = "The graphics card (" + name + ") stopped responding to Timeless Aether (Vulkan: device lost), so the "
             "picture will stay black. The game cannot recover from this: close it and start it again.\n\nIf it happens again at "
-            "the same place, please open an issue on ReLink's GitHub page and attach relink_log.txt from the game folder.";
-        MessageBoxA(nullptr, text.c_str(), "Project ReLink: graphics card stopped", MB_OK | MB_ICONERROR | MB_TOPMOST);
+            "the same place, please open an issue on Timeless Aether's GitHub page and attach relink_log.txt from the game folder.";
+        MessageBoxA(nullptr, text.c_str(), "Timeless Aether: graphics card stopped", MB_OK | MB_ICONERROR | MB_TOPMOST);
     }).detach();
 #endif
 }

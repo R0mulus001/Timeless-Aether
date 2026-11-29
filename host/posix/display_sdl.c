@@ -13,7 +13,7 @@
 #include "../hos_sdl.h"
 
 /* (the window's app id: the applications menu's entry names it as its StartupWMClass, builder/linux/relink_builder.py) */
-#define HOS_APP_ID "io.github.R0mulus001.ReLinkR"
+#define HOS_APP_ID "io.github.R0mulus001.TimelessAether"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -185,7 +185,7 @@ int hos_display_init(void) {
         hos_log("display: no SDL: no window");
         return 0;
     }
-    hos_sdl_identity("ReLink", HOS_APP_ID);
+    hos_sdl_identity("Timeless Aether", HOS_APP_ID);
     hos_sdl_hint("SDL_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR", "0");
     hos_sdl_hint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1");
     /* (bundled SDL tries x11 before wayland. NVIDIA's X11 surface has no mailbox, and an immediate
