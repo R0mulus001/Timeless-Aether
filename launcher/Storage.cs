@@ -2,7 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// What ReLink keeps on the PC, and letting it go. In %LOCALAPPDATA%\ReLink: the launcher itself (versions\: the one installed
 /// last, and the one before it), the setup's downloaded parts (the next update downloads only those that changed) and the
@@ -11,7 +11,18 @@ namespace ReLink;
 /// of the game files is what updates build from.
 static class Storage
 {
-    public static string Base => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ReLink-R");   // (ReLink-R: apart from Project ReLink's
+    public static string Base
+    {
+        // (Timeless Aether 0.1.1) %LOCALAPPDATA%\Timeless Aether; a PC that had ReLink-R keeps its %LOCALAPPDATA%\ReLink-R as it is (the
+        // installed versions, install.json, the build files): nothing moved, no second folder. launcher/setup/setup.c app_base: same rule
+        get
+        {
+            var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var now = Path.Combine(root, "Timeless Aether");
+            var old = Path.Combine(root, "ReLink-R");
+            return !Directory.Exists(now) && Directory.Exists(old) ? old : now;
+        }
+    }   //   // (ReLink-R: apart from Project ReLink's
 
     /// About what a build leaves in the build files folder (the translated code and its compiled objects): said before the build
     public const long BuildFilesBytes = 4L << 30;
@@ -44,7 +55,7 @@ static class Storage
     public static void MoveWork(string? picked)
     {
         var old = Work;
-        var to = picked == null ? Base : Path.Combine(picked, "ReLink build files");
+        var to = picked == null ? Base : Path.Combine(picked, "Timeless Aether build files");
         if (Same(old, to)) return;
         Directory.CreateDirectory(to);
         Directory.CreateDirectory(Base);

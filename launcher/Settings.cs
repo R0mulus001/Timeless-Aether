@@ -1,17 +1,28 @@
 using System.IO;
 using System.Text;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// A game folder: where its program is, which release built it, and whether it can be updated.
 static class Game
 {
-    /// The game's program: bin\relink-game.exe below the folder's small launcher, or relink-game.exe in a folder built from the sources
+    /// The game's program: bin\TimelessAether-Game.exe below the folder's small launcher (bin\relink-game.exe in a folder built
+    /// before 0.1.1), or the same name in a folder built from the sources
     public static string Exe(string folder)
     {
-        var inBin = Path.Combine(folder, "bin", "relink-game.exe");
-        return File.Exists(inBin) ? inBin : Path.Combine(folder, "relink-game.exe");
+        foreach (var name in new[] { "TimelessAether-Game.exe", "relink-game.exe" })
+        {
+            var inBin = Path.Combine(folder, "bin", name);
+            if (File.Exists(inBin)) return inBin;
+            if (File.Exists(Path.Combine(folder, name))) return Path.Combine(folder, name);
+        }
+        return Path.Combine(folder, "bin", "TimelessAether-Game.exe");
     }
+
+    /// The game is running (its process, by either name)
+    public static bool Running() =>
+        System.Diagnostics.Process.GetProcessesByName("TimelessAether-Game").Length > 0 ||
+        System.Diagnostics.Process.GetProcessesByName("relink-game").Length > 0;
 
     public static bool Installed(string? folder)
     {
@@ -206,9 +217,9 @@ sealed class Settings
             var dir = new DirectoryInfo(path.TrimEnd('\\', '/'));
             if (!string.Equals(dir.Name, "ReLink", StringComparison.OrdinalIgnoreCase) || dir.Parent is null) return null;
             if (Game.Version(dir.FullName) is not { } v || !v.StartsWith("v0.0.", StringComparison.Ordinal)) return null;
-            var target = Path.Combine(dir.Parent.FullName, "ReLink-R");
+            var target = Path.Combine(dir.Parent.FullName, "Timeless Aether");
             if (Directory.Exists(target) || File.Exists(target)) return null;
-            if (System.Diagnostics.Process.GetProcessesByName("relink-game").Length > 0) return null;
+            if (Game.Running()) return null;
             Directory.Move(dir.FullName, target);
             return Game.Installed(target) ? target : null;
         }
@@ -218,7 +229,7 @@ sealed class Settings
         }
     }
 
-    public static string DefaultFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games", "ReLink-R");
+    public static string DefaultFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Games", "Timeless Aether");
 
     /// The game's own file and language, read again (the in-game menu may have changed them)
     public void LoadGame()
@@ -273,7 +284,7 @@ sealed class Settings
     public void Save()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("# Project ReLink: the launcher's own choices");
+        sb.AppendLine("# Timeless Aether: the launcher's own choices");
         sb.AppendLine($"display_60hz={(Display60 ? 1 : 0)}");
         sb.AppendLine($"audio={(Audio ? 1 : 0)}");
         sb.AppendLine($"invert_y={(InvertY ? 1 : 0)}");

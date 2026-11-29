@@ -8,11 +8,11 @@ BEGIN
   BEGIN
     BLOCK "040904b0"
     BEGIN
-      VALUE "CompanyName", "Project ReLink"
-      VALUE "FileDescription", "Project ReLink setup"
-      VALUE "ProductName", "Project ReLink"
-      VALUE "FileVersion", "1.0.0"
-      VALUE "OriginalFilename", "ReLink-Setup.exe"
+      VALUE "CompanyName", "Timeless Aether"
+      VALUE "FileDescription", "Timeless Aether setup"
+      VALUE "ProductName", "Timeless Aether"
+      VALUE "FileVersion", "0.1.1"
+      VALUE "OriginalFilename", "TimelessAether-Setup.exe"
     END
   END
   BLOCK "VarFileInfo"

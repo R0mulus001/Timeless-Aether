@@ -23,13 +23,13 @@ jobs:
           dotnet-version: '9.0.x'
       - name: Launcher
         shell: bash
-        run: dotnet build launcher/ReLink.csproj --configuration Debug -p:NuGetAudit=false --output out
+        run: dotnet build launcher/TimelessAether.csproj --configuration Debug -p:NuGetAudit=false --output out
       - name: The launcher's pages
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force snap | Out-Null
           foreach ($v in 'install','build','update','ready','problem','home','home-update','home-mods','home-building','mods','options','smooth','game','controls','playing') {
-            $p = Start-Process -FilePath out/ReLink.exe -ArgumentList '--snapshot',"$PWD\snap\launcher-$v.png",'--view',$v -PassThru
+            $p = Start-Process -FilePath out/TimelessAether.exe -ArgumentList '--snapshot',"$PWD\snap\launcher-$v.png",'--view',$v -PassThru
             if (-not $p.WaitForExit(60000)) { $p.Kill(); Write-Host "$v timed out" }
           }
           Get-ChildItem snap

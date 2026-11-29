@@ -3,9 +3,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using static ReLink.Texts;
+using static TimelessAether.Texts;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// (relink) Home's cards past the two settings ones (Mods, What's new), the update banner, and the Mods page: what the game
 /// folder's mods hold, each mod on or off by its folder's name (a leading '-' turns it off, as the game and the build read
@@ -83,7 +83,7 @@ public partial class MainWindow
     {
         e.Handled = true;
         var version = s.Folder != "" ? Game.Version(s.Folder) : null;
-        Open(version != null ? $"https://github.com/R0mulus001/ReLink-R/releases/tag/{version}" : "https://github.com/R0mulus001/ReLink-R/releases");
+        Open(version != null ? $"https://github.com/R0mulus001/Timeless-Aether/releases/tag/{version}" : "https://github.com/R0mulus001/Timeless-Aether/releases");
     }
 
     void OpenModsFolder(object sender, RoutedEventArgs e)

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// The launcher's words: English unless the player chose French (the Game page's "Launcher language", kept in launcher.ini;
 /// RELINK_LANG=fr or en chooses for one run, for tests). And the names and addresses the project goes by.
@@ -23,8 +23,8 @@ static class Texts
 
     public static string L(string fr, string en) => French ? fr : en;
 
-    public const string Name = "Project ReLink";
-    public const string Repo = "R0mulus001/ReLink-R";
+    public const string Name = "Timeless Aether";
+    public const string Repo = "R0mulus001/Timeless-Aether";
     public const string RepoPage = "https://github.com/" + Repo;
     public const string ReleasesPage = RepoPage + "/releases/latest";
     public const string HelpPage = RepoPage + "#readme";

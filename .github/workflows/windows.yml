@@ -109,7 +109,7 @@ jobs:
 
       - name: ReLink
         run: >-
-          dotnet publish launcher/ReLink.csproj --configuration Release
+          dotnet publish launcher/TimelessAether.csproj --configuration Release
           -p:Version="$VERSION" -p:NuGetAudit=false --output "$RUNNER_TEMP/publish"
 
       - name: Package folder

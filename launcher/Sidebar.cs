@@ -2,9 +2,9 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using static ReLink.Texts;
+using static TimelessAether.Texts;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// (relink) The side, the same on every page: Home, Options and Mods with their icons and colours, then the state card and the
 /// small links. A thing is said in one place: the version and the update in the card (not on Home); what Play will show on
@@ -155,7 +155,8 @@ public partial class MainWindow
         }
         UpdateLink.Visibility = Visibility.Collapsed;
         if (!@checked) { Card(version, L("Non vérifié", "Not checked"), Pill.Grey); return; }
-        if (next == null || next == version) { Card(version, L("À jour", "Up to date"), Pill.Good); return; }
+        if (next == null || !Updater.IsNewer(next, version)) {   // (0.1.1: never an older one)
+            Card(version, L("À jour", "Up to date"), Pill.Good); return; }
         Card(version, L($"{next} dispo", $"{next} out"), Pill.Gold);
         if (canUpdate)
         {

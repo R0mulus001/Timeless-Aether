@@ -7,9 +7,9 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using static ReLink.Texts;
+using static TimelessAether.Texts;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// One window for everything a player does: install the game from their own copy, update it, set it up and start it.
 /// On the left, the name, the staff and what to do next; on the right, the tablet, which shows one page at a time (Install.cs:
@@ -89,8 +89,8 @@ public partial class MainWindow : Window
         ModsRebuild.Content = L("Reconstruire avec les patchs de code", "Build again with the code patches");
 
         InstallTitle.Text = L("Installer le jeu", "Install the game");
-        InstallSub.Text = L("ReLink fabrique le jeu sur ce PC à partir de votre propre copie. Il faut le jeu avec sa mise à jour v131072 (build e0f3ccfa) : les autres versions ne fonctionnent pas. Cela se fait une fois et prend de 10 à 45 minutes.",
-                            "ReLink builds the game on this PC from your own copy. It needs the game with its update v131072 (build e0f3ccfa): other versions do not work. It happens once and takes 10 to 45 minutes.");
+        InstallSub.Text = L("Timeless Aether fabrique le jeu sur ce PC à partir de votre propre copie. Il faut le jeu avec sa mise à jour v131072 (build e0f3ccfa) : les autres versions ne fonctionnent pas. Cela se fait une fois et prend de 10 à 45 minutes.",
+                            "Timeless Aether builds the game on this PC from your own copy. It needs the game with its update v131072 (build e0f3ccfa): other versions do not work. It happens once and takes 10 to 45 minutes.");
         CopyHead.Text = L("Votre copie du jeu", "Your copy of the game");
         BrowseNupLink.Content = L("Choisir un fichier .nup…", "Choose a .nup file…");
         BrowseFoldersLink.Content = L("Choisir les dossiers romfs et exefs…", "Choose the romfs and exefs folders…");
@@ -268,7 +268,7 @@ public partial class MainWindow : Window
     {
         var folder = s.Folder;
         if (folder == "" || !Game.Installed(folder)) return;
-        if (game != null || Process.GetProcessesByName("relink-game").Length > 0)
+        if (game != null || Game.Running())
         {
             MessageBox.Show(this, L("Fermez le jeu d'abord.", "Close the game first."), Texts.Name);
             return;
@@ -315,13 +315,13 @@ public partial class MainWindow : Window
                 dumps.Add(new Dump(@"C:\Users\player\Downloads\ocarina-of-time.nup", L("Téléchargements", "Downloads"), 31L << 30, DateTime.Now.AddDays(-3)));
                 dumps.Add(new Dump(@"D:\dumps\ocarina-v0.nup", "D:", 29L << 30, DateTime.Now.AddDays(-40)));
                 checks[dumps[0].Path] = (true, "This is the supported version.");
-                checks[dumps[1].Path] = (false, "This is build 1a2b3c4d. ReLink supports build e0f3ccfa.");
+                checks[dumps[1].Path] = (false, "This is build 1a2b3c4d. Timeless Aether supports build e0f3ccfa.");
                 chosenNup = dumps[0].Path;
-                outPath = @"E:\Games\ReLink-R";
+                outPath = @"E:\Games\Timeless Aether";
                 ShowInstall();
                 break;
             case "build":
-                outPath = @"E:\Games\ReLink-R";
+                outPath = @"E:\Games\Timeless Aether";
                 MakeRows(update: false);
                 Show(View.Build);
                 BuildTitle.Text = L("Installation en cours", "Installing the game");
@@ -352,8 +352,8 @@ public partial class MainWindow : Window
             case "problem":
                 MakeRows(update: false);
                 Stage("read"); Stage("lift"); Stage("compile");
-                ShowProblem(L("Des fichiers du compilateur de ReLink ont disparu (clang.exe dans tools\\llvm-mingw\\bin).",
-                              "Files of ReLink's own compiler are missing (clang.exe in tools\\llvm-mingw\\bin)."), tools: true);
+                ShowProblem(L("Des fichiers du compilateur de Timeless Aether ont disparu (clang.exe dans tools\\llvm-mingw\\bin).",
+                              "Files of Timeless Aether's own compiler are missing (clang.exe in tools\\llvm-mingw\\bin)."), tools: true);
                 break;
             case "playing":
                 ShowHome();

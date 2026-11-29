@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// Exefs mods: the code patches (.ips, .pchtxt) in the game folder's mods. The game's code is translated when the game is
 /// built, so they take effect only then: the build writes relink_exefs_mods.txt, whose first line is the hash of the patch

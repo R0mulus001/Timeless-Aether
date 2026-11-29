@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// The launcher's look: light (the cartridge's cream label, the default) or dark (the same cartridge in dark plastic). Chosen on
 /// the Game page and kept in launcher.ini (theme=); RELINK_THEME=light or dark chooses for one run, for tests and pictures. Read once, when the

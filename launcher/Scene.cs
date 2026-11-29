@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// (ReLink-R: the violet night and the sword, below) The sky and the hills behind the window, upstream. They follow the player's clock, as the game's own day does: night, dawn, day and
 /// dusk, with the sun or the moon as high as the hour puts it. The top of the sky stays dark at every hour: the title is read

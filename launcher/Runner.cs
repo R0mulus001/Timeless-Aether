@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.IO;
-using static ReLink.Texts;
+using static TimelessAether.Texts;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// Where nx2/make_game.py and its Python are: a "tools" folder beside the app when installed, or the source tree it sits in.
 sealed record Tools(string Root, string Python, string[]? PythonArgs = null)
@@ -161,8 +161,8 @@ sealed class Runner
             if (!answered)
             {
                 if (lastError != null && lastError.Contains("Microsoft Store", StringComparison.OrdinalIgnoreCase))
-                    return (false, L("Python 3 est introuvable : la commande « python » de ce PC n'ouvre que le Microsoft Store. Installez ReLink avec ReLink-Setup.exe, qui apporte le sien.",
-                                     "Python 3 was not found: the 'python' command on this PC only opens the Microsoft Store. Install ReLink with ReLink-Setup.exe, which brings its own."));
+                    return (false, L("Python 3 est introuvable : la commande « python » de ce PC n'ouvre que le Microsoft Store. Installez Timeless Aether avec TimelessAether-Setup.exe, qui apporte le sien.",
+                                     "Python 3 was not found: the 'python' command on this PC only opens the Microsoft Store. Install Timeless Aether with TimelessAether-Setup.exe, which brings its own."));
                 return (false, lastError ?? L($"Les outils se sont arrêtés sans dire pourquoi (code {p.ExitCode}).", $"The game tools stopped without saying why (exit code {p.ExitCode})."));
             }
             return result;
@@ -171,10 +171,10 @@ sealed class Runner
         {
             // (the package's own Python missing: an antivirus took it, most often, after a false alarm on the download)
             if (tools.Python == "python" && Directory.Exists(Path.Combine(tools.Root, "python")))
-                return (false, L("Le Python de ReLink (tools/python/python.exe) a disparu. Votre antivirus l'a sans doute retiré : restaurez-le depuis la quarantaine, puis réessayez.",
-                                 "ReLink's own Python (tools/python/python.exe) is missing. Your antivirus probably removed it: restore it from quarantine, then try again."));
-            return (false, L("Python 3 est introuvable. Installez ReLink avec ReLink-Setup.exe, qui apporte le sien.",
-                             "Python 3 was not found. Install ReLink with ReLink-Setup.exe, which brings its own."));
+                return (false, L("Le Python de Timeless Aether (tools/python/python.exe) a disparu. Votre antivirus l'a sans doute retiré : restaurez-le depuis la quarantaine, puis réessayez.",
+                                 "Timeless Aether's own Python (tools/python/python.exe) is missing. Your antivirus probably removed it: restore it from quarantine, then try again."));
+            return (false, L("Python 3 est introuvable. Installez Timeless Aether avec TimelessAether-Setup.exe, qui apporte le sien.",
+                             "Python 3 was not found. Install Timeless Aether with TimelessAether-Setup.exe, which brings its own."));
         }
     }
 }

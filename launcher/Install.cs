@@ -5,9 +5,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using static ReLink.Texts;
+using static TimelessAether.Texts;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// The install and the update: the player's copy of the game is chosen and checked, nx2/make_game.py builds the game folder
 /// from it (Runner.cs), and the page follows its steps. An update (Updater.cs) uses the same page with one more step.
@@ -85,8 +85,8 @@ public partial class MainWindow
         Show(View.Install);
         var tools = Tools.Find();
         ToolsNote.Visibility = tools == null ? Visibility.Visible : Visibility.Collapsed;
-        ToolsNote.Text = L("Les outils de ReLink manquent dans son dossier. Lancez de nouveau ReLink-Setup.exe : il les télécharge et les vérifie.",
-                           "ReLink's build tools are missing from its folder. Run ReLink-Setup.exe again: it downloads and checks them.");
+        ToolsNote.Text = L("Les outils de Timeless Aether manquent dans son dossier. Lancez de nouveau TimelessAether-Setup.exe : il les télécharge et les vérifie.",
+                           "Timeless Aether's build tools are missing from its folder. Run TimelessAether-Setup.exe again: it downloads and checks them.");
         FillDumps();
         Refresh();
     }
@@ -149,8 +149,8 @@ public partial class MainWindow
     static string Why(string text)
     {
         var m = Regex.Match(text, @"^This is build (\w+)\. \w+ supports build (\w+)\.");
-        return m.Success ? L($"C'est la version {m.Groups[1].Value} du jeu ; ReLink prend en charge la version {m.Groups[2].Value}.",
-                             $"This is build {m.Groups[1].Value} of the game; ReLink supports build {m.Groups[2].Value}.") : text;
+        return m.Success ? L($"C'est la version {m.Groups[1].Value} du jeu ; Timeless Aether prend en charge la version {m.Groups[2].Value}.",
+                             $"This is build {m.Groups[1].Value} of the game; Timeless Aether supports build {m.Groups[2].Value}.") : text;
     }
 
     /// Each found file's version, one at a time (the check unpacks into one probe folder); the first good one is chosen
@@ -224,19 +224,19 @@ public partial class MainWindow
     {
         if (view != View.Install || updating || runner != null) return;
         var mine = Tools.Find()?.Version;
-        launcherIsOld = latestTag != null && mine != null && mine != latestTag;
+        launcherIsOld = latestTag != null && mine != null && Updater.IsNewer(latestTag, mine);
         if (launcherIsOld)
         {
-            MainButtonText.Text = L("Mettre ReLink à jour", "Update ReLink");
+            MainButtonText.Text = L("Mettre Timeless Aether à jour", "Update Timeless Aether");
             MainButton.IsEnabled = true;
             Card(L("Installation", "Install"), L($"{latestTag} dispo", $"{latestTag} out"), Pill.Gold);
-            MainNote.Text = L("Mettez ReLink à jour avant d'installer.", "Update ReLink before installing.");
+            MainNote.Text = L("Mettez Timeless Aether à jour avant d'installer.", "Update Timeless Aether before installing.");
             return;
         }
         Card(L("Installation", "Install"));
         MainButtonText.Text = Game.Installed(outPath) ? L("Réinstaller", "Install again") : L("Installer", "Install");
         MainButton.IsEnabled = SourceReady && outPath.Length > 2 && Tools.Find() != null;
-        MainNote.Text = Tools.Find() == null ? L("Les outils de ReLink manquent.", "ReLink's build tools are missing.")
+        MainNote.Text = Tools.Find() == null ? L("Les outils de Timeless Aether manquent.", "Timeless Aether's build tools are missing.")
             : SourceReady ? L("Tout est prêt.", "Everything is ready.")
             : L("Choisissez votre copie du jeu.", "Choose your copy of the game.");
     }
@@ -303,9 +303,9 @@ public partial class MainWindow
         if (File.Exists(Path.Combine(res, RomfsTable))) return null;
         var other = Directory.Exists(res) ? Directory.GetFiles(res, "ResourceSizeTable*").Select(Path.GetFileName).FirstOrDefault() : null;
         if (other != null)
-            return L($"Ce dossier romfs vient d'une autre version du jeu ({other}). ReLink a besoin de la version dont le romfs contient " +
+            return L($"Ce dossier romfs vient d'une autre version du jeu ({other}). Timeless Aether a besoin de la version dont le romfs contient " +
                      $"System\\Resource\\{RomfsTable} : faites une copie (dump) du jeu avec sa mise à jour, et prenez le romfs et l'exefs de cette même copie.",
-                     $"This romfs folder is from another version of the game ({other}). ReLink needs the version whose romfs has " +
+                     $"This romfs folder is from another version of the game ({other}). Timeless Aether needs the version whose romfs has " +
                      $"System\\Resource\\{RomfsTable}: dump the game with its update applied, and use the romfs and exefs of that same dump.");
         return L("Ce dossier romfs n'est pas le RomFS du jeu : il n'a pas de fichier System\\Resource\\ResourceSizeTable. Les dossiers pris " +
                  "dans un autre portage PC ou un autre outil gardent le jeu dans leur propre format et ne marchent pas ici. Utilisez votre " +
@@ -324,12 +324,12 @@ public partial class MainWindow
     void BrowseOut(object sender, RoutedEventArgs e)
     {
         var picked = PickFolder(L("Choisir où installer le jeu", "Choose where the game goes"));
-        // (ReLink-R 0.0.4) a folder holding Project ReLink's game gets a ReLink-R folder of its own beside it, the two installs apart
+        // (ReLink-R 0.0.4) a folder holding Project ReLink's game gets a Timeless Aether folder of its own beside it, the two installs apart
         if (picked != null && Game.ProjectReLinks(picked))
         {
-            var beside = Path.Combine(Path.GetDirectoryName(picked.TrimEnd('\\', '/')) ?? picked, "ReLink-R");
-            MessageBox.Show(this, L($"Ce dossier contient le jeu de Project ReLink. ReLink-R s'installe à part, dans :\n{beside}",
-                                    $"That folder holds Project ReLink's game. ReLink-R installs on its own, in:\n{beside}"), "ReLink-R",
+            var beside = Path.Combine(Path.GetDirectoryName(picked.TrimEnd('\\', '/')) ?? picked, "Timeless Aether");
+            MessageBox.Show(this, L($"Ce dossier contient le jeu de Project ReLink. Timeless Aether s'installe à part, dans :\n{beside}",
+                                    $"That folder holds Project ReLink's game. Timeless Aether installs on its own, in:\n{beside}"), Texts.Name,
                             MessageBoxButton.OK, MessageBoxImage.Information);
             picked = beside;
         }
@@ -349,8 +349,8 @@ public partial class MainWindow
             try { await Updater.RunLatestSetup(this, Array.Empty<string>()); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message + L(" Vous pouvez aussi télécharger ReLink-Setup.exe depuis la page des versions.",
-                                                     " You can also download ReLink-Setup.exe from the releases page."), Texts.Name);
+                MessageBox.Show(this, ex.Message + L(" Vous pouvez aussi télécharger TimelessAether-Setup.exe depuis la page des versions.",
+                                                     " You can also download TimelessAether-Setup.exe from the releases page."), Texts.Name);
                 RefreshMode();
             }
             return;
@@ -358,7 +358,7 @@ public partial class MainWindow
         var tools = Tools.Find();
         if (tools == null)
         {
-            ShowProblem(L("Les outils de ReLink ne sont pas dans son dossier.", "The build tools are not in ReLink's folder."), tools: true);
+            ShowProblem(L("Les outils de Timeless Aether ne sont pas dans son dossier.", "The build tools are not in Timeless Aether's folder."), tools: true);
             return;
         }
         var args = new List<string>();
@@ -697,9 +697,9 @@ public partial class MainWindow
         if (total < 100L << 20) return;
         var where = Storage.WorkChosen ? L($"{Storage.Base} et {Storage.Work}", $"{Storage.Base} and {Storage.Work}") : Storage.Base;
         StorageNote.Text = freeable >= 100L << 20
-            ? L($"ReLink garde {Bytes(total)} sur ce PC ({where}). {Bytes(freeable)} ne servent qu'à rendre la prochaine mise à jour plus rapide et peuvent être libérés : le jeu reste jouable.",
-                $"ReLink keeps {Bytes(total)} on this PC ({where}). {Bytes(freeable)} of it only makes the next update quicker and can be freed: your game keeps playing.")
-            : L($"ReLink garde {Bytes(total)} sur ce PC ({where}) : le lanceur et ses outils.", $"ReLink keeps {Bytes(total)} on this PC ({where}): the launcher and its tools.");
+            ? L($"Timeless Aether garde {Bytes(total)} sur ce PC ({where}). {Bytes(freeable)} ne servent qu'à rendre la prochaine mise à jour plus rapide et peuvent être libérés : le jeu reste jouable.",
+                $"Timeless Aether keeps {Bytes(total)} on this PC ({where}). {Bytes(freeable)} of it only makes the next update quicker and can be freed: your game keeps playing.")
+            : L($"Timeless Aether garde {Bytes(total)} sur ce PC ({where}) : le lanceur et ses outils.", $"Timeless Aether keeps {Bytes(total)} on this PC ({where}): the launcher and its tools.");
         FreeLink.Visibility = freeable >= 100L << 20 ? Visibility.Visible : Visibility.Collapsed;
         FreeLink.IsEnabled = true;
         FreeLink.Content = L("Libérer cet espace", "Free up this space");
@@ -747,7 +747,7 @@ public partial class MainWindow
             {
                 L("Ouvrez Sécurité Windows, puis Historique de protection, et restaurez les fichiers retirés.", "Open Windows Security, then Protection history, and restore the removed files."),
                 L($"Ou ajoutez {Storage.Base} aux exclusions.", $"Or add {Storage.Base} to its exclusions."),
-                L("Puis choisissez Réparer : ReLink télécharge de nouveau ses outils et vérifie chacun.", "Then press Repair: ReLink downloads its tools again and checks each one."),
+                L("Puis choisissez Réparer : Timeless Aether télécharge de nouveau ses outils et vérifie chacun.", "Then press Repair: Timeless Aether downloads its tools again and checks each one."),
             };
             for (var i = 0; i < steps.Length; i++)
                 ProblemSteps.Children.Add(new TextBlock { Text = $"{i + 1}.  {steps[i]}", Style = St("Body"), Margin = new Thickness(0, 6, 0, 0) });
@@ -780,7 +780,7 @@ public partial class MainWindow
     void CopyForReport(object sender, RoutedEventArgs e)
     {
         var lines = log.ToString().Split('\n');
-        var text = $"Project ReLink {Tools.Find()?.Version ?? "(source)"} on Windows {Environment.OSVersion.Version}\n" +
+        var text = $"Timeless Aether {Tools.Find()?.Version ?? "(source)"} on Windows {Environment.OSVersion.Version}\n" +
                    $"{ProblemTitle.Text}: {lastFailure}\n\n" + string.Join("\n", lines.Skip(Math.Max(0, lines.Length - 200)));
         try { Clipboard.SetText(text); CopyLink.Content = L("Copié", "Copied"); } catch (Exception) { }
     }
@@ -794,7 +794,8 @@ public partial class MainWindow
     /// The setup (ReLink-Setup.exe beside this app) checks every part against its checksum and downloads the missing ones
     void Repair(object sender, RoutedEventArgs e)
     {
-        var setup = Path.Combine(AppContext.BaseDirectory, "ReLink-Setup.exe");
+        var setup = Path.Combine(AppContext.BaseDirectory, "TimelessAether-Setup.exe");
+        if (!File.Exists(setup)) setup = Path.Combine(AppContext.BaseDirectory, "TimelessAether-Setup.exe");   // (a version before 0.1.1)
         if (File.Exists(setup))
         {
             Process.Start(new ProcessStartInfo(setup, "--repair") { UseShellExecute = false, WorkingDirectory = AppContext.BaseDirectory });

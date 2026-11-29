@@ -6,7 +6,7 @@ release of their own, `builder-parts`. No game data is involved at any step.
 
 ## Each release
 
-1. Set the version in `launcher/ReLink.csproj` (`<Version>`), commit, and push to `main`. The workflow runs on every push and
+1. Set the version in `launcher/TimelessAether.csproj` (`<Version>`), commit, and push to `main`. The workflow runs on every push and
    leaves its files as an artifact (`ReLink-windows`): a failed run here is found before the tag.
 2. Tag the commit `vX.Y.Z` and push the tag.
 3. The workflow builds the package again for the tag, uploads the new parts to `builder-parts`, and creates the release with

@@ -1,8 +1,8 @@
 using System.IO;
 using System.Runtime.InteropServices;
-using static ReLink.Texts;
+using static TimelessAether.Texts;
 
-namespace ReLink;
+namespace TimelessAether;
 
 /// A .nup found on this PC
 sealed record Dump(string Path, string Where, long Size, DateTime Modified);
@@ -75,18 +75,26 @@ static class Finder
 
     // ---- shortcuts to the installed game ----
 
-    public static string DesktopLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "ReLink-R.lnk");
-    public static string StartLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "ReLink-R.lnk");
+    public static string DesktopLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Timeless Aether.lnk");
+    public static string StartLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Timeless Aether.lnk");
+    // (before 0.1.1 the shortcuts were named ReLink-R: removed when the new ones are made)
+    static readonly string[] OldLinks = {
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "ReLink-R.lnk"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "ReLink-R.lnk") };
 
     /// The shortcuts the player has, made again (after an update); none made where there was none
-    public static void RefreshShortcuts(string gameFolder) => Shortcuts(gameFolder, File.Exists(DesktopLink), File.Exists(StartLink));
+    public static void RefreshShortcuts(string gameFolder) =>
+        Shortcuts(gameFolder, File.Exists(DesktopLink) || File.Exists(OldLinks[0]), File.Exists(StartLink) || File.Exists(OldLinks[1]));
 
-    /// Made or removed as the two switches say (Windows' own shell object writes the .lnk). They open ReLink.exe in the game folder
+    /// Made or removed as the two switches say (Windows' own shell object writes the .lnk). They open TimelessAether.exe in the game folder
     /// (the small launcher the build puts there, which opens this app for that folder); a folder without it gets this app itself,
     /// told which folder to open.
     public static void Shortcuts(string gameFolder, bool desktop, bool start)
     {
-        var stub = Path.Combine(gameFolder, "ReLink.exe");
+        var stub = Path.Combine(gameFolder, "TimelessAether.exe");
+        if (!File.Exists(stub)) stub = Path.Combine(gameFolder, "ReLink.exe");   // (a folder built before 0.1.1)
+        foreach (var old in OldLinks)
+            try { if (File.Exists(old)) File.Delete(old); } catch (Exception) { }
         var self = Environment.ProcessPath ?? "";
         var (target, args) = File.Exists(stub) ? (stub, "") : (self, $"--launch \"{gameFolder}\"");
         foreach (var (link, want) in new[] { (DesktopLink, desktop), (StartLink, start) })
@@ -104,7 +112,7 @@ static class Finder
                 if (args.Length > 0) sl.SetArguments(args);
                 sl.SetWorkingDirectory(gameFolder);
                 sl.SetIconLocation(File.Exists(self) ? self : target, 0);
-                sl.SetDescription(L("Ocarina of Time sur PC, avec ReLink-R", "Ocarina of Time on PC, with ReLink-R"));
+                sl.SetDescription(L("Timeless Aether : Ocarina of Time sur PC", "Timeless Aether: Ocarina of Time on PC"));
                 Directory.CreateDirectory(Path.GetDirectoryName(link)!);
                 ((System.Runtime.InteropServices.ComTypes.IPersistFile)sl).Save(link, true);
             }
