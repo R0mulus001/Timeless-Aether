@@ -1273,6 +1273,8 @@ def game_path(a):
 
 def app_base():
     """(Timeless Aether 0.1.1) %LOCALAPPDATA%\\Timeless Aether, or the ReLink-R folder a PC already has (launcher/Storage.cs Base)"""
+    if os.environ.get("TIMELESS_AETHER_SETUP_BASE"):   # (a test install's folder: never the real one)
+        return os.environ["TIMELESS_AETHER_SETUP_BASE"]
     root = os.environ.get("LOCALAPPDATA", ROOT)
     now, old = os.path.join(root, "Timeless Aether"), os.path.join(root, "ReLink-R")
     return old if not os.path.isdir(now) and os.path.isdir(old) else now

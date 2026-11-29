@@ -17,6 +17,8 @@ static class Storage
         // installed versions, install.json, the build files): nothing moved, no second folder. launcher/setup/setup.c app_base: same rule
         get
         {
+            // (TIMELESS_AETHER_SETUP_BASE: the setup's test folder, inherited from it: a test install never writes the real one)
+            if (Environment.GetEnvironmentVariable("TIMELESS_AETHER_SETUP_BASE") is { Length: > 0 } test) return test;
             var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             var now = Path.Combine(root, "Timeless Aether");
             var old = Path.Combine(root, "ReLink-R");
