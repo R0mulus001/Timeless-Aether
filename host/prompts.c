@@ -8,7 +8,7 @@
 
    When the game opens that font and the player chose Xbox or PlayStation prompts (the Insert menu's Controls tab, ini key
    button_prompts: 0 the game's own, 1 Xbox, 2 PlayStation, 3 Keyboard, 4 Auto; HOS_BUTTON_PROMPTS=0|xbox|playstation|
-   keyboard|auto wins over it. ReLink-R 0.0.14: Keyboard is the keys bound on the Controls page, from prompts/keyboard.otf
+   keyboard|auto wins over it. Timeless Aether 0.0.14: Keyboard is the keys bound on the Controls page, from prompts/keyboard.otf
    and keyboard.txt (nx2/keyboard_prompts.py), whose font is longer than the game's: the resource size table is served
    from prompts/rsizetable.zs with its entry raised; Auto is Keyboard when no controller is connected at the start), the host
    writes each Switch button's slot with the label of the pad position that button is bound to (hos_binding: the
@@ -125,7 +125,7 @@ typedef struct {
     unsigned long wrapped_len;
     unsigned char after[PR_MAX_AFTER];
     long after_len;
-    unsigned long keyg[256];                 /* (ReLink-R 0.0.14, keyboard.txt: the glyph of each virtual-key code; 0 none) */
+    unsigned long keyg[256];                 /* (Timeless Aether 0.0.14, keyboard.txt: the glyph of each virtual-key code; 0 none) */
     int have_keys;
     char table[160];                         /* (keyboard.txt: the size table rsizetable.zs replaces) */
 } Sidecar;
@@ -173,7 +173,7 @@ static int read_sidecar(const char *path, const char *family, Sidecar *s, char *
             int i = 0;
             while (ok && i < PR_POSITIONS && strcmp(positions[i].name, w[2])) i++;
             if (ok && i < PR_POSITIONS && !strcmp(w[1], family)) s->label[i] = a;
-        } else if (!strcmp(w[0], "key")) {   /* (ReLink-R 0.0.14, keyboard.txt) */
+        } else if (!strcmp(w[0], "key")) {   /* (Timeless Aether 0.0.14, keyboard.txt) */
             ok = nw == 3 && number(w[1], 0, 255, &a) && number(w[2], 0, 0xFFFF, &b) && b > 0;
             if (ok) s->keyg[a] = b, s->have_keys = 1;
         } else if (!strcmp(w[0], "table")) {
@@ -213,7 +213,7 @@ static int read_sidecar(const char *path, const char *family, Sidecar *s, char *
             return why(note, cap, "%s has no slot or switch record for Switch %s", path, buttons[i].name);
         if (s->slot[i] + 2 > s->size) return why(note, cap, "%s's slot for Switch %s is past the font's end", path, buttons[i].name);
     }
-    if (!strcmp(family, "keyboard")) {   /* (ReLink-R 0.0.14: keys, not pad labels) */
+    if (!strcmp(family, "keyboard")) {   /* (Timeless Aether 0.0.14: keys, not pad labels) */
         if (!s->have_keys || !s->table[0]) return why(note, cap, "%s has no key or table record", path);
     } else {
         for (int i = 0; i < PR_POSITIONS; i++)
@@ -249,7 +249,7 @@ static uint64_t fnv1a64(const unsigned char *b, unsigned long n) {
 
 int prompts_make(const char *dir, const char *family, const int binding[HOS_SW_N], const char *out_path, char *note,
                  size_t cap) {
-    /* (ReLink-R 0.0.14: binding[] holds virtual-key codes, 0 none; "keyboard-live": Auto's, the slots on the game's own glyphs,
+    /* (Timeless Aether 0.0.14: binding[] holds virtual-key codes, 0 none; "keyboard-live": Auto's, the slots on the game's own glyphs,
        the texts' codes rewritten for the device in use while the game runs: hos_prompts_text_*) */
     const int live = !strcmp(family, "keyboard-live");
     const int keyboard = live || !strcmp(family, "keyboard");
@@ -285,7 +285,7 @@ int prompts_make(const char *dir, const char *family, const int binding[HOS_SW_N
         if (k == PR_POSITIONS) ok = why(note, cap, "%s's slot for Switch %s holds none of prompts.txt's labels", path, buttons[i].name);
     }
     if (!ok) return free(font), free(s), 0;
-    if (keyboard) {   /* (ReLink-R 0.0.14) each Switch button's slot: the key bound to it, or the game's own glyph */
+    if (keyboard) {   /* (Timeless Aether 0.0.14) each Switch button's slot: the key bound to it, or the game's own glyph */
         char shows[600];
         size_t at = 0;
         shows[0] = 0;
@@ -361,7 +361,7 @@ int prompts_make(const char *dir, const char *family, const int binding[HOS_SW_N
     return 1;
 }
 
-/* (ReLink-R 0.0.14) the size table keyboard.txt names (System/Resource/<name>), into name: 1, or 0 with why in note */
+/* (Timeless Aether 0.0.14) the size table keyboard.txt names (System/Resource/<name>), into name: 1, or 0 with why in note */
 int prompts_keyboard_table(const char *dir, char *name, size_t cap, char *note, size_t note_cap) {
     char path[1024];
     Sidecar *s = (Sidecar *)malloc(sizeof *s);
@@ -382,7 +382,7 @@ int prompts_keyboard_table(const char *dir, char *name, size_t cap, char *note, 
 #include <windows.h>
 
 #define FONT_PATH "Font2/Scalable/External.Nin_Ounce_NVN2.bfotf.zs"
-/* (ReLink-R 0.0.14) 3: the keyboard's keys (nx2/keyboard_prompts.py); 4 Auto: the keyboard's when no controller is
+/* (Timeless Aether 0.0.14) 3: the keyboard's keys (nx2/keyboard_prompts.py); 4 Auto: the keyboard's when no controller is
    connected at the start, the game's own when one is */
 #define FAM_KEYBOARD 3
 #define FAM_AUTO 4
@@ -422,34 +422,34 @@ void rx_option_set(int id, int value);                       /* rx_backend.c */
 /* What the font was given, for the renderer's HUD cross letters (gpu/vk/prompt_tex.h): HOS_PROMPTS_TEX_VALUE, -1 not
    decided yet */
 static volatile LONG tex_value = -1;
-static volatile LONG keys_abx = 0, keys_y = 0;   /* (ReLink-R 0.0.14: the keyboard face's keys of Switch A, B, X and Y) */
+static volatile LONG keys_abx = 0, keys_y = 0;   /* (Timeless Aether 0.0.14: the keyboard face's keys of Switch A, B, X and Y) */
 
 /* The renderer told what the font was given (the family, 0 when the game's own font stays, and Switch A, B, X and Y's
    inputs); rx_backend.c rx_start calls it again once the renderer is there, for a font opened before that */
-static volatile LONG live_on;        /* (ReLink-R 0.0.14, Auto's: defined with the texts' rewrite below) */
+static volatile LONG live_on;        /* (Timeless Aether 0.0.14, Auto's: defined with the texts' rewrite below) */
 static int live_start_keys, live_force_keys;   /* (defined below, with Auto's texts) */
 int hos_input_device(void);
 void hos_prompts_announce(void) {
     const LONG v = InterlockedCompareExchange(&tex_value, -1, -1);
-    if (v >= 0 && InterlockedCompareExchange(&live_on, 0, 0))   /* (ReLink-R 0.0.14, Auto: the device before the family) */
+    if (v >= 0 && InterlockedCompareExchange(&live_on, 0, 0))   /* (Timeless Aether 0.0.14, Auto: the device before the family) */
         rx_option_set(HOS_PROMPTS_DEVICE_ID, live_force_keys ? 1 : hos_input_device() ? hos_input_device() : (live_start_keys ? 1 : 2));
-    if (v >= 0 && (v & 3) == FAM_KEYBOARD) {   /* (ReLink-R 0.0.14: the keys before the family, which latches them) */
+    if (v >= 0 && (v & 3) == FAM_KEYBOARD) {   /* (Timeless Aether 0.0.14: the keys before the family, which latches them) */
         rx_option_set(HOS_PROMPTS_KEYS_ID, (int)InterlockedCompareExchange(&keys_abx, 0, 0));
         rx_option_set(HOS_PROMPTS_KEYS_Y_ID, (int)InterlockedCompareExchange(&keys_y, 0, 0));
     }
     if (v >= 0) rx_option_set(HOS_PROMPTS_TEX_ID, (int)v);
 }
 
-int hos_pad_present(void);   /* nn_hid.c (ReLink-R 0.0.14: Auto) */
+int hos_pad_present(void);   /* nn_hid.c (Timeless Aether 0.0.14: Auto) */
 
-/* What was decided, once, at the first open of the font or of the resource size table (ReLink-R 0.0.14: the keyboard's
+/* What was decided, once, at the first open of the font or of the resource size table (Timeless Aether 0.0.14: the keyboard's
    font is longer than the game's, so the table, read at the boot, before the font, is served with its entry raised) */
 static volatile LONG state;          /* 0 not decided, 1 being decided, 2 decided */
 static char cache[MAX_PATH];         /* (the font made, empty: the game's own) */
 static char table_rel[200];          /* (System/Resource/<the table keyboard.txt names>) */
 static char table_path[MAX_PATH];    /* (prompts/rsizetable.zs, served for table_rel; empty: the game's own table) */
 
-/* ---- (ReLink-R 0.0.14) Auto's prompts while the game runs ------------------------------------------------------------------
+/* ---- (Timeless Aether 0.0.14) Auto's prompts while the game runs ------------------------------------------------------------------
    After Hookshot 786b5b03 (#2366) and Longshot's host/prompts.c (text_rewrite), GPL-3.0. The game keeps each character code's
    glyph once drawn, whatever the font says later, so a change shows only through other codes: the keyboard's font has each
    key's own code point (KEY_BASE + its virtual-key code, nx2/keyboard_prompts.py), and a text's Switch button codes
@@ -460,7 +460,7 @@ static char table_path[MAX_PATH];    /* (prompts/rsizetable.zs, served for table
 #define KEY_BASE 0xF7C0u
 static volatile LONG live_on;        /* (Auto's font served: the hooks rewrite) */
 static int live_start_keys;          /* (the device at the start, until something is pressed: 1 the keyboard) */
-/* (ReLink-R 0.0.15) Keyboard (not Auto): the live font too, the device held at the keyboard: the texts' keys follow a binding
+/* (Timeless Aether 0.0.15) Keyboard (not Auto): the live font too, the device held at the keyboard: the texts' keys follow a binding
    changed in the menu while the game runs, as Auto's do (the font made at the start had the start's keys in its slots) */
 static int live_force_keys;
 int hos_input_device(void);          /* nn_hid.c: 1 keyboard, 2 controller, 0 nothing pressed yet */
@@ -520,7 +520,7 @@ static void mark_box(uint64_t box, uint32_t bits) {   /* (the box's status bits 
 /* nn_hid.c: the device in use changed (1 the keyboard, 2 a controller): Auto's HUD cross follows it (the texts follow as the game
    shows them, text_rewrite) */
 void hos_prompts_device(int d) {
-    if (live_force_keys) return;   /* (ReLink-R 0.0.15, Keyboard: the keys whatever is pressed) */
+    if (live_force_keys) return;   /* (Timeless Aether 0.0.15, Keyboard: the keys whatever is pressed) */
     if (InterlockedCompareExchange(&live_on, 0, 0)) rx_option_set(HOS_PROMPTS_DEVICE_ID, d);
 }
 /* the site text boxes' layout (f_8152aec0) and draw (f_8152b670), nx2/oot_patches.py */
@@ -544,7 +544,7 @@ static void decide(void) {
     if (fam == FAM_AUTO) {   /* (SDL's controller thread may not have opened a pad yet: up to 1.5 s for one) */
         int present = 0;
         for (int k = 0; k < 30 && !(present = hos_pad_present()); k++) Sleep(50);
-        /* (ReLink-R 0.0.14) Auto follows the device in use while the game runs: the keyboard's font is served with the Switch's
+        /* (Timeless Aether 0.0.14) Auto follows the device in use while the game runs: the keyboard's font is served with the Switch's
            own glyphs in its slots, and the texts' codes are rewritten to the keys' or back as the device changes (hos_prompts_text_*);
            until something is pressed, the device is the one found now */
         live_start_keys = !present;
@@ -552,7 +552,7 @@ static void decide(void) {
         fam = FAM_KEYBOARD;
         hos_log("prompts: Auto: the prompts follow the device in use (now %s)", present ? "a controller" : "the keyboard");
     } else if (fam == FAM_KEYBOARD && !getenv("HOS_PROMPTS_KEYBOARD_FIXED")) {
-        /* (ReLink-R 0.0.15) Keyboard: Auto's live font with the device held at the keyboard, so a key bound anew in the menu shows in
+        /* (Timeless Aether 0.0.15) Keyboard: Auto's live font with the device held at the keyboard, so a key bound anew in the menu shows in
            the texts as the game lays them out again. HOS_PROMPTS_KEYBOARD_FIXED=1: the font with the start's keys, as before */
         live = 1, live_start_keys = 1, live_force_keys = 1;
         hos_log("prompts: Keyboard: the texts show the keys bound now (a binding changed in the menu shows as they are laid out again)");

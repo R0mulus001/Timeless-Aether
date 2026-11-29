@@ -1,4 +1,4 @@
-"""(ReLink-R 0.0.5) Compile-checks the game's runtime (host/*.c) without game data, as a player's PC compiles it.
+"""(Timeless Aether 0.0.5) Compile-checks the game's runtime (host/*.c) without game data, as a player's PC compiles it.
 
 The runtime is compiled on the player's PC by nx2/build.py, after the lift, so a mistake in host/*.c used to show only
 there, in the middle of an install. This generates the runtime's headers (nx2/rtgen.py), stands in empty files for the

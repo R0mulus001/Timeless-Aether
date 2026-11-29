@@ -1,8 +1,18 @@
-# ReLink-R
+# Timeless Aether
 
-**A fork of [Project ReLink](https://github.com/pixl27/ProjectReLink) by pixl27** (GPL-3.0-or-later, see `NOTICE.md`), with
-fixes on top of its releases. Releases and updates of this fork come from
-[R0mulus001/ReLink-R](https://github.com/R0mulus001/ReLink-R/releases); report this fork's bugs here, not upstream.
+**An unofficial native PC recompilation of The Legend of Zelda: Ocarina of Time (Nintendo Switch 2 edition)**, built on your PC
+from your own copy of the game, at native 1920x1080 with the original graphics. Timeless Aether is a fork of
+[Project ReLink](https://github.com/pixl27/ProjectReLink) by pixl27 (GPL-3.0-or-later, see `NOTICE.md`); it was published as
+ReLink-R until 0.1.0. Releases and updates come from
+[R0mulus001/Timeless-Aether](https://github.com/R0mulus001/Timeless-Aether/releases); report its bugs here, not upstream.
+
+- **0.1.1**: the project is **Timeless Aether** everywhere: the launcher (`TimelessAether.exe`), the setup
+  (`TimelessAether-Setup.exe`), the game (`bin\TimelessAether-Game.exe`), windows, menus, shortcuts and downloads. An install
+  made by ReLink-R keeps working where it is: its game folder, saves, settings, mods and its `%LOCALAPPDATA%\ReLink-R` folder
+  are kept and used as they are (new installs use `%LOCALAPPDATA%\Timeless Aether` and `Games\Timeless Aether`). The launcher
+  and the game now offer only a **newer** release as an update (0.1.0 could offer an older one). File names inside the game
+  folder (`relink_options.ini`, `relink_env.txt`, `relink_log.txt`, the caches) and the `RELINK_*` / `RX_VK_*` settings keep
+  their names, so existing settings and caches stay valid.
 
 Changes against upstream:
 - **0.0.14-dev**: the mirror syncs' chunk diff is **on by default**: measured at native 1920x1080 (no upscaler) in Silent mode,
@@ -17,8 +27,8 @@ Changes against upstream:
   the neighbouring area held when Link steps back, frees off the submit path, faster multi-layer ASTC on NVIDIA, Xbox pads on
   their own thread). New, to test: the mirror syncs copy only the 256-byte pieces of the game's memory that changed, from a
   snapshot, instead of whole pages (after HeyListen's TICK-048; the Market copied ~34 MB a frame, 9.4 ms of graphics-card
-  time): `RX_VK_MSYNC_DIFF=2` turns it on, off by default until checked. ReLink-R 0.0.5's own area hold gives way to
-  upstream's (`HOS_OCB_RULE=0` for the old one); upstream's mesh-argument batching is left out, ReLink-R's `RX_VK_MESH_CONV`
+  time): `RX_VK_MSYNC_DIFF=2` turns it on, off by default until checked. Timeless Aether 0.0.5's own area hold gives way to
+  upstream's (`HOS_OCB_RULE=0` for the old one); upstream's mesh-argument batching is left out, Timeless Aether's `RX_VK_MESH_CONV`
   does the same.
 - **0.0.12-dev**: measuring only, no change to how the game runs. The log now says how long the graphics card sits idle
   waiting for work each frame and how long its texture uploads take (`RX_VK_GPU_GAPS`), the frame times by millisecond every
@@ -58,10 +68,10 @@ Changes against upstream:
   compile-checked for Windows on every change.
 - **0.0.4-dev** (on top of upstream 0.7.9.3): everything upstream 0.7.9.3 brings, among it frame pacing on by default (the
   game's frames shown evenly, no frame generation), faster locks between the game's threads, the detailed FPS counter, FSR 4
-  and DLSS/DLAA/FSR's own Sharpness; ReLink-R keeps its one look (upstream's light/dark rows are not shown). ReLink-R is always
+  and DLSS/DLAA/FSR's own Sharpness; Timeless Aether keeps its one look (upstream's light/dark rows are not shown). Timeless Aether is always
   an install of its own: it never plays, updates nor builds into a folder holding Project ReLink's game (it builds into
-  Games\ReLink-R, or a ReLink-R folder beside a Project ReLink folder that was picked), and a 0.0.3-dev game folder named
-  ReLink is renamed ReLink-R. The Vulkan back end leaves out a compute barrier where the two dispatches touch nothing in
+  Games\Timeless Aether, or a Timeless Aether folder beside a Project ReLink folder that was picked), and a 0.0.3-dev game folder named
+  ReLink is renamed Timeless Aether. The Vulkan back end leaves out a compute barrier where the two dispatches touch nothing in
   common (`RX_VK_DISPATCH_HAZARDS=0` turns it off).
 - **0.0.3-dev**: the look of the approved drafts, put together: the sword beside the launcher's name; the pages' titles on
   the panel instead of on strips of colour, the options' pages and their choices as rounded pills with the chosen one in gold,
@@ -71,13 +81,13 @@ Changes against upstream:
   and the sword over the panel, its pages as pills. The icon's grip dark on the violet, so the hilt reads as one piece; the
   sword's blade, guard, grip and pommel meet with no seam on every screen. No grooves on the shell. Nothing the launcher, the
   builder or the menu does has changed.
-- **0.0.2-dev**: ReLink-R's own look, night violet and gold with round corners, around a sword: a new icon and logo; the
+- **0.0.2-dev**: Timeless Aether's own look, night violet and gold with round corners, around a sword: a new icon and logo; the
   launcher, its install and build pages in the new colours, with the sword standing in its stone pedestal behind them; the
   shader screen at the first start draws the sword out of the pedestal as the shaders get ready; the in-game menu (Insert or
-  F1) in the same colours. Nothing the launcher, the builder or the menu does has changed. ReLink-R stands apart from
-  Project ReLink: its own folder (%LOCALAPPDATA%\ReLink-R), default game folder (Games\ReLink-R), shortcuts (ReLink-R),
-  window and downloads (ReLinkR-Setup.exe, ReLinkR-<version>-Windows-x64.zip); it updates only from this repository. A
-  ReLink-R game folder that an earlier ReLink-R launcher remembered (v0.0.x) is taken over at the first start.
+  F1) in the same colours. Nothing the launcher, the builder or the menu does has changed. Timeless Aether stands apart from
+  Project ReLink: its own folder (%LOCALAPPDATA%\Timeless Aether), default game folder (Games\Timeless Aether), shortcuts (Timeless Aether),
+  window and downloads (TimelessAether-Setup.exe, TimelessAether-<version>-Windows-x64.zip); it updates only from this repository. A
+  Timeless Aether game folder that an earlier Timeless Aether launcher remembered (v0.0.x) is taken over at the first start.
 - **0.0.1-test** (on top of upstream 0.7.9.2): fast sync no longer keeps skipping a memory page it once learned to be unchanged by the GPU's write-back
   (checked again every 240 skips, forgotten when the game frees it): the suspected cause of ground textures breaking after
   15-30 min and of texture flicker on NVIDIA (upstream issues 141, 142, 143, 162, 168). `RX_VK_LATE_RECHECK=0` turns it off.
@@ -159,7 +169,7 @@ folder, from the game files the folder keeps: your `.nup` is not needed again. S
 
 ### Where the files go
 
-- The game: the folder you choose (`Games\ReLink-R` in your user folder by default), always its own folder: ReLink-R never plays, updates nor installs into a folder holding Project ReLink's game, so both can be installed side by side. Your copy is never changed.
+- The game: the folder you choose (`Games\Timeless Aether` in your user folder by default), always its own folder: Timeless Aether never plays, updates nor installs into a folder holding Project ReLink's game, so both can be installed side by side. Your copy is never changed.
 - ReLink itself: `%LOCALAPPDATA%\ReLink`. The build files (about 4 GB) are deleted once the game is ready.
 - To uninstall: delete the game folder, `%LOCALAPPDATA%\ReLink` and the shortcuts.
 
@@ -337,8 +347,8 @@ Only a new dump of the game brings the real files back.
 Two tools in this repository do it by hand, from your own files (nothing of the game is in them):
 
 ```powershell
-python -I tools/dump_check.py "C:\Games\ReLink-R\romfs\Tex"
-python -I tools/dump_repair.py "C:\Games\ReLink-R\romfs" "C:\Games\ReLink-R\mods\00-dump-repair"
+python -I tools/dump_check.py "C:\Games\Timeless Aether\romfs\Tex"
+python -I tools/dump_repair.py "C:\Games\Timeless Aether\romfs" "C:\Games\Timeless Aether\mods\00-dump-repair"
 ```
 
 The first counts the damaged files; the second writes the mod, and needs no rebuild: the game reads mods when it starts.
@@ -382,8 +392,8 @@ game is never changed. `relink_exefs_mods.txt` in the game folder lists what the
 For developers. The launcher runs the same script, `nx2/make_game.py`.
 
 ```powershell
-python -I nx2/make_game.py --nup "C:\path\your-game.nup" --out "C:\Games\ReLink-R" --language en-US
-python -I nx2/make_game.py --romfs "C:\path\romfs" --exefs "C:\path\exefs" --out "C:\Games\ReLink-R" --language en-US
+python -I nx2/make_game.py --nup "C:\path\your-game.nup" --out "C:\Games\Timeless Aether" --language en-US
+python -I nx2/make_game.py --romfs "C:\path\romfs" --exefs "C:\path\exefs" --out "C:\Games\Timeless Aether" --language en-US
 ```
 
 `--game <path>` takes either one (a `.nup`, or a folder holding `exefs` and `romfs`) in place of those options.

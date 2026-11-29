@@ -261,7 +261,7 @@ def patch_menu_tick(source):
         '#include "a64.h"\n', '#include "a64.h"\nextern int hos_wheel_menu_tick(Ctx *c, uint64_t screen);\n', 1)
 
 
-# (ReLink-R 0.0.14, after Hookshot 786b5b03 / #2366, GPL-3.0: the same functions of the same build of the game) the text
+# (Timeless Aether 0.0.14, after Hookshot 786b5b03 / #2366, GPL-3.0: the same functions of the same build of the game) the text
 # boxes' draw and layout, hooked at their head, for Auto's button prompts while the game runs (host/prompts.c)
 TEXT_DRAW_HEAD = "void f_8152b670(Ctx *__restrict A64_NOESC c) {\n"
 TEXT_LAYOUT_HEAD = "void f_8152aec0(Ctx *__restrict A64_NOESC c) {\n"
@@ -308,7 +308,7 @@ FUNCS = {"dynamic resolution branch": "f_80825aa0", "text speed block": "f_80b1e
 NATIVE = {"zstd sequence loop": "host/zstd_native.c", "name searches": "host/names_native.c"}
 
 
-# (ReLink-R 0.0.13) ReLink-R 0.0.5's own patch of this place (Longshot c88f70440 by SadTransGirl, #1814, via HeyListen:
+# (Timeless Aether 0.0.13) Timeless Aether 0.0.5's own patch of this place (Longshot c88f70440 by SadTransGirl, #1814, via HeyListen:
 # hos_oot_ocb_pick, host/ocb_hold.c) is replaced by upstream 0.7.9.4's patch_ocb above; host/oot_ocb.c hands the pick to
 # the old rule with HOS_OCB_RULE=0
 
@@ -399,12 +399,12 @@ def apply(gen, *, protect_hearts=False, required=False, modded=None, notes=None)
             out = names
             done["name searches"] += 1
             print("oot_patches: native name searches in", os.path.basename(path))
-        ocb = patch_ocb(out) if protect_hearts and FUNCS["neighbouring area's hold"] not in (modded or {}) else None   # (ReLink-R: not over an exefs mod)
+        ocb = patch_ocb(out) if protect_hearts and FUNCS["neighbouring area's hold"] not in (modded or {}) else None   # (Timeless Aether: not over an exefs mod)
         if ocb is not None:
             out = ocb
             done["neighbouring area's hold"] += 1
             print("oot_patches: the neighbouring area's hold in", os.path.basename(path))
-        for what, fn in (("text boxes' draw", patch_text_draw), ("text boxes' layout", patch_text_layout)):   # (ReLink-R 0.0.14)
+        for what, fn in (("text boxes' draw", patch_text_draw), ("text boxes' layout", patch_text_layout)):   # (Timeless Aether 0.0.14)
             if not protect_hearts or FUNCS[what] in (modded or {}):
                 continue
             h = fn(out)

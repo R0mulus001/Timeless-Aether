@@ -45,8 +45,8 @@ static class Game
         return null;
     }
 
-    /// (ReLink-R 0.0.4) The folder holds Project ReLink's game, not ReLink-R's: a build whose version is not one of ReLink-R's
-    /// (v0.0.x). ReLink-R never plays, updates nor builds into such a folder, so the two installs stay apart
+    /// (Timeless Aether 0.0.4) The folder holds Project ReLink's game, not Timeless Aether's: a build whose version is not one of Timeless Aether's
+    /// (v0.0.x). Timeless Aether never plays, updates nor builds into such a folder, so the two installs stay apart
     public static bool ProjectReLinks(string? folder) =>
         Installed(folder) && Version(folder!) is { } v && !v.StartsWith("v0.0.", StringComparison.Ordinal);
 
@@ -167,8 +167,8 @@ sealed class Settings
     {
         var s = new Settings();
         var l = ReadIni(LauncherIni);
-        // (ReLink-R, once: its first launchers lived in Project ReLink's own folder, %LOCALAPPDATA%\ReLink. Their choices are taken
-        // over only when the game folder they name was built by ReLink-R (its versions are v0.0.x); a Project ReLink install is left alone)
+        // (Timeless Aether, once: its first launchers lived in Project ReLink's own folder, %LOCALAPPDATA%\ReLink. Their choices are taken
+        // over only when the game folder they name was built by Timeless Aether (its versions are v0.0.x); a Project ReLink install is left alone)
         if (l.Count == 0)
         {
             var old = ReadIni(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ReLink", "launcher.ini"));
@@ -194,8 +194,8 @@ sealed class Settings
         {
             folder, l.TryGetValue("game_folder", out var remembered) ? remembered : null, here, Path.GetDirectoryName(here), DefaultFolder,
         };
-        // (ReLink-R 0.0.4: a remembered folder that now holds Project ReLink's game is passed over: with none of ReLink-R's
-        // own, the install page builds into Games\ReLink-R)
+        // (Timeless Aether 0.0.4: a remembered folder that now holds Project ReLink's game is passed over: with none of Timeless Aether's
+        // own, the install page builds into Games\Timeless Aether)
         s.Folder = candidates.FirstOrDefault(f => Game.Installed(f) && !Game.ProjectReLinks(f)) ?? "";
         if (s.Folder != "" && s.Folder != folder && RenameToOwnName(s.Folder) is { } renamed)
         {
@@ -206,8 +206,8 @@ sealed class Settings
         return s;
     }
 
-    /// (ReLink-R 0.0.4, once) A game folder named plainly "ReLink", which ReLink-R itself built (its versions are v0.0.x),
-    /// renamed "ReLink-R" beside it, so it cannot be taken for Project ReLink's. Only when nothing is in the way: no "ReLink-R"
+    /// (Timeless Aether 0.0.4, once) A game folder named plainly "ReLink", which Timeless Aether itself built (its versions are v0.0.x),
+    /// renamed "Timeless Aether" beside it, so it cannot be taken for Project ReLink's. Only when nothing is in the way: no "Timeless Aether"
     /// there already, the game not running from it. A rename on the same drive moves nothing, so it is instant; if Windows
     /// refuses (a file open in it, say), the folder stays as it is and the launcher goes on with it. The new path, or null
     static string? RenameToOwnName(string path)

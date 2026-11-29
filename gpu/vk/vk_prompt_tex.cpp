@@ -32,7 +32,7 @@ prompt_tex::Replacer& replacer() {
     static prompt_tex::Replacer r(
         [](std::vector<uint8_t>& b, std::string& w) { return load_prompts_file("keytex.bin", prompt_tex::kFile, b, w); },
         [](const char* line) { logf("%s", line); },
-        [](std::vector<uint8_t>& b, std::string& w) {   // (ReLink-R 0.0.14: the keyboard's keys)
+        [](std::vector<uint8_t>& b, std::string& w) {   // (Timeless Aether 0.0.14: the keyboard's keys)
             return load_prompts_file("keytex_keys.bin", 12 + 256 + 255ull * prompt_tex::kBlocks + 8, b, w);
         });
     return r;
@@ -48,10 +48,10 @@ ocarina_tex::Replacer& ocarina() {
 
 }  // namespace
 
-void prompt_tex_keys(int id, int value) { replacer().keys(id, value); }   // (ReLink-R 0.0.14)
+void prompt_tex_keys(int id, int value) { replacer().keys(id, value); }   // (Timeless Aether 0.0.14)
 void prompt_tex_device(int value) { replacer().device(value); }
 int prompt_tex_gen() { return replacer().gen(); }
-void prompt_tex_rebind(int a, int b, int x, int y) { replacer().rebind(a, b, x, y); }   // (ReLink-R 0.0.15)
+void prompt_tex_rebind(int a, int b, int x, int y) { replacer().rebind(a, b, x, y); }   // (Timeless Aether 0.0.15)
 void prompt_tex_announce(int value) {
     replacer().announce(value);
     ocarina().announce(value);

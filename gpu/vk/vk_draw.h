@@ -47,7 +47,7 @@ struct DrawArgs {
     bool mesh = false;
     int groups[3] = {0, 1, 1};
     int first_task = 0;   // (relink: a direct mesh draw's first task workgroup, NVN's DrawMeshTasks(first, count))
-    // (ReLink-R 0.0.6) its op in the stream (a mesh draw's: RX_VK_MESH_CONV=2 finds its arguments converted at the barrier before it)
+    // (Timeless Aether 0.0.6) its op in the stream (a mesh draw's: RX_VK_MESH_CONV=2 finds its arguments converted at the barrier before it)
     const void* op = nullptr;
     // an occlusion query around the draw, inside its pass (vk_replay.cpp, RX_VK_OCC_QUERIES); none when null
     VkQueryPool occ_pool = VK_NULL_HANDLE;
@@ -66,7 +66,7 @@ void clear_color_target(VkCommandBuffer cmd, NvnState& s, int index, const float
 void clear_depth_stencil(VkCommandBuffer cmd, NvnState& s, float depth, bool depth_mask, uint32_t stencil,
                          uint32_t stencil_mask);
 void clear_stats(int64_t* clears, int64_t* masked);
-/// (ReLink-R 0.0.6, RX_VK_MESH_CONV: mesh_conv.h) Whether this recording converts the indirect mesh draws after each barrier of the
+/// (Timeless Aether 0.0.6, RX_VK_MESH_CONV: mesh_conv.h) Whether this recording converts the indirect mesh draws after each barrier of the
 /// game's at once (2, with mesh shaders); its value; the batch's conversion right after such a barrier, of the draws scanned after it
 /// (none: the last batch let go); and the counts since the last call
 bool mesh_conv_batching();

@@ -50,7 +50,7 @@ static int64_t ocb_hold_ns(void) {
     return v;
 }
 
-/* (ReLink-R 0.0.13) ReLink-R 0.0.5-0.0.12 held every new pick for HOS_OCB_HOLD_MS (2000 by default; Longshot c88f70440 by
+/* (Timeless Aether 0.0.13) Timeless Aether 0.0.5-0.0.12 held every new pick for HOS_OCB_HOLD_MS (2000 by default; Longshot c88f70440 by
    SadTransGirl, #1814, via HeyListen: host/ocb_hold.c), which can start a real neighbour's preload 2 s late. Upstream's rule
    above holds only a flip back and measured 73 % fewer Market-edge reloads: it is the default. HOS_OCB_RULE=0: the old rule */
 uint64_t hos_oot_ocb_pick(Ctx *c, uint64_t mgr, uint64_t chosen);

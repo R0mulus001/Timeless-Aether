@@ -429,7 +429,7 @@ static void wanted_tag(char *out, size_t n) {
 }
 
 /* (Timeless Aether 0.1.1) %LOCALAPPDATA%\Timeless Aether: the installed launcher versions and install.json. A PC that had
-   ReLink-R (0.1.0 and before) keeps using its %LOCALAPPDATA%\ReLink-R as it is (nothing moved: it holds the launcher that may be
+   Timeless Aether (0.1.0 and before) keeps using its %LOCALAPPDATA%\Timeless Aether as it is (nothing moved: it holds the launcher that may be
    running, and the folders its shortcuts name), so there is never a second copy; launcher/Storage.cs takes the same one.
    RELINK_SETUP_BASE / TIMELESS_AETHER_SETUP_BASE=<folder>: another one, for tests. 0: no local application data folder */
 static int app_base(wchar_t *base) {
@@ -470,7 +470,7 @@ static DWORD WINAPI work(LPVOID unused) {
         Sleep(2000);
     }
     wchar_t base[MAX_PATH], downloads[MAX_PATH];
-    /* (Timeless Aether 0.1.1: its own folder, apart from Project ReLink's; a ReLink-R install's is kept; *_SETUP_BASE for tests) */
+    /* (Timeless Aether 0.1.1: its own folder, apart from Project ReLink's; a Timeless Aether install's is kept; *_SETUP_BASE for tests) */
     if (!app_base(base)) fail(L"No local application data folder.");
     swprintf(downloads, MAX_PATH, L"%ls\\downloads", base);
     mkdirs(downloads);

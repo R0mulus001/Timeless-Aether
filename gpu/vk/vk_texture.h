@@ -86,7 +86,7 @@ struct Texture {
     bool vw_listed = false;   // (in the list of GPU-written textures of virtual pools: texture_flush_to_guest)
     uint64_t prefetched_frame = 0;   // (relink, RX_VK_PREFETCH: the present it was made ahead at, 0: made by a draw)
     bool drawn = false;              // (and whether a draw used it since)
-    int keytex_gen = -1;       // (ReLink-R 0.0.14) one of the HUD cross's letters: the generation it was chosen at (prompt_tex_gen)
+    int keytex_gen = -1;       // (Timeless Aether 0.0.14) one of the HUD cross's letters: the generation it was chosen at (prompt_tex_gen)
     bool keytex_wait = false;  // (relink) one of the HUD cross's letters, uploaded before its family was known (prompt_tex.h)
     std::unordered_map<uint64_t, VkImageView> views;
     // (relink, issue 21) a compressed image the game renders into through raw views (one texel a block): a plain image of
@@ -220,12 +220,12 @@ uint64_t texture_bytes();
 void full_barrier(VkCommandBuffer cmd, const char* why = "barrier (other)");
 /// Full barriers recorded and left out (RX_VK_BARRIER_DEDUPE_OFF=1: none), since the start
 void barrier_stats(int64_t* made, int64_t* left_out);
-void dispatch_hazard_stats(int64_t* skipped, int64_t* kept);   // (vk_draw.cpp, ReLink-R 0.0.4: RX_VK_DISPATCH_HAZARDS)
-void pass_barrier_stats(int64_t* relaxed, int64_t* full);   // (vk_draw.cpp, ReLink-R 0.0.6: RX_VK_GAME_ORDER)
-/// (vk_texture.cpp, ReLink-R 0.0.7: RX_VK_BARRIER_WHY=1 or RX_VK_PASS_TIMING) the full barriers by reason since the last call, a frame
+void dispatch_hazard_stats(int64_t* skipped, int64_t* kept);   // (vk_draw.cpp, Timeless Aether 0.0.4: RX_VK_DISPATCH_HAZARDS)
+void pass_barrier_stats(int64_t* relaxed, int64_t* full);   // (vk_draw.cpp, Timeless Aether 0.0.6: RX_VK_GAME_ORDER)
+/// (vk_texture.cpp, Timeless Aether 0.0.7: RX_VK_BARRIER_WHY=1 or RX_VK_PASS_TIMING) the full barriers by reason since the last call, a frame
 /// (" n reason;" each, most first; empty when off)
 std::string barrier_why_report(int frames);
-/// (vk_draw.cpp, ReLink-R 0.0.7: RX_VK_GAME_BARRIERS) the game's nvnCommandBufferBarrier (bits: its NVN flags), the pass ended before
+/// (vk_draw.cpp, Timeless Aether 0.0.7: RX_VK_GAME_BARRIERS) the game's nvnCommandBufferBarrier (bits: its NVN flags), the pass ended before
 void game_barrier(VkCommandBuffer cmd, int32_t bits);
 /// (vk_draw.cpp) game_barrier's counts: [0] narrowed to the fragment stages, [1] full for their bits, [2] full for work recorded since
 /// the pass before, [3] pass-start barriers left out after a narrowed one

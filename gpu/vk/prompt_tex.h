@@ -24,11 +24,11 @@
 /* rx_option_set(HOS_PROMPTS_TEX_ID, value) from the host: the button font's family (0 the game's own, 1 Xbox, 2
    PlayStation) and the HOS_PAD_* input each of Switch A, B, X and Y was bound to when the font was made (-1 none) */
 #define HOS_PROMPTS_TEX_ID 4089
-/* (ReLink-R 0.0.14) family 3: the keyboard's keys. The virtual-key code of the key bound to Switch A, B and X (8 bits each)
+/* (Timeless Aether 0.0.14) family 3: the keyboard's keys. The virtual-key code of the key bound to Switch A, B and X (8 bits each)
    and to Y, announced before HOS_PROMPTS_TEX_ID (the first of which latches them): the masks are prompts/keytex_keys.bin's */
 #define HOS_PROMPTS_KEYS_ID 4090
 #define HOS_PROMPTS_KEYS_Y_ID 4091
-/* (ReLink-R 0.0.14) Auto's: the device in use (1 the keyboard, 2 a controller), at the start before HOS_PROMPTS_TEX_ID and at each
+/* (Timeless Aether 0.0.14) Auto's: the device in use (1 the keyboard, 2 a controller), at the start before HOS_PROMPTS_TEX_ID and at each
    change: the cross shows the keys' masks while the keyboard is in use, the game's own letters while a controller is */
 #define HOS_PROMPTS_DEVICE_ID 4092
 #define HOS_PROMPTS_KEYS_VALUE(a, b, x) (((a) & 255) | (((b) & 255) << 8) | (((x) & 255) << 16))
@@ -95,7 +95,7 @@ inline bool parse(const uint8_t* b, size_t n, Table& t, std::string& why) {
     return true;
 }
 
-/// (ReLink-R 0.0.14) keytex_keys.bin (nx2/keyboard_prompts.py write_keytex_keys), read: each key's mask
+/// (Timeless Aether 0.0.14) keytex_keys.bin (nx2/keyboard_prompts.py write_keytex_keys), read: each key's mask
 struct KeyTable {
     uint8_t index[256] = {};
     std::vector<uint8_t> masks;   // (n x kBlocks)
@@ -136,13 +136,13 @@ public:
     using Log = std::function<void(const char* line)>;
     Replacer(Load load, Log log, Load keys_load = nullptr)
         : load_(std::move(load)), log_(std::move(log)), keys_load_(std::move(keys_load)) {}
-    /// (ReLink-R 0.0.14) the keys bound to Switch A, B, X (HOS_PROMPTS_KEYS_ID) and Y (HOS_PROMPTS_KEYS_Y_ID), before the
+    /// (Timeless Aether 0.0.14) the keys bound to Switch A, B, X (HOS_PROMPTS_KEYS_ID) and Y (HOS_PROMPTS_KEYS_Y_ID), before the
     /// announcement that latches them
     void keys(int id, int v) {
         if (id == HOS_PROMPTS_KEYS_ID) keys_abx_.store(v);
         else keys_y_.store(v);
     }
-    /// (ReLink-R 0.0.15) the keys bound to Switch A, B, X and Y changed while the game runs (the menu's Controls page): the
+    /// (Timeless Aether 0.0.15) the keys bound to Switch A, B, X and Y changed while the game runs (the menu's Controls page): the
     /// keyboard's letters follow at once, the generation moved so the four are uploaded again. Nothing while the letters are
     /// not the keyboard's (another family, the game's own, or not latched yet)
     void rebind(int a, int b, int x, int y) {
@@ -159,7 +159,7 @@ public:
             log_(line);
         }
     }
-    /// (ReLink-R 0.0.14, Auto) the device in use: a change moves the generation, and the four letters are uploaded again
+    /// (Timeless Aether 0.0.14, Auto) the device in use: a change moves the generation, and the four letters are uploaded again
     void device(int d) {
         live_.store(true);
         if (live_keys_.exchange(d != 2) != (d != 2)) gen_.fetch_add(1);
@@ -204,7 +204,7 @@ public:
             return -1;
         }
         const int i = which(table_, blocks);
-        if (family_ == 3) {   // (ReLink-R 0.0.14: the key bound to that Switch button, its mask)
+        if (family_ == 3) {   // (Timeless Aether 0.0.14: the key bound to that Switch button, its mask)
             if (i >= 0 && live_.load() && !live_keys_.load()) return 2;   // (Auto, a controller in use: the game's own letter)
             const int key = i >= 0 ? key_[i].load() : 0;
             if (i < 0 || key <= 0 || key > 255) return 0;
@@ -235,7 +235,7 @@ private:
     void latch(int v) {
         family_ = decode(v, pad_);
         std::string line;
-        if (family_ == 3) {   // (ReLink-R 0.0.14: the keyboard's keys)
+        if (family_ == 3) {   // (Timeless Aether 0.0.14: the keyboard's keys)
             const int abx = keys_abx_.load(), y = keys_y_.load();
             key_[0] = abx & 255, key_[1] = (abx >> 8) & 255, key_[2] = (abx >> 16) & 255, key_[3] = y & 255;
             std::vector<uint8_t> b;
@@ -276,11 +276,11 @@ private:
 
     Load load_;
     Log log_;
-    Load keys_load_;                 // (ReLink-R 0.0.14: keytex_keys.bin)
+    Load keys_load_;                 // (Timeless Aether 0.0.14: keytex_keys.bin)
     KeyTable keys_;
-    std::atomic<int> key_[4] = {};   // (ReLink-R 0.0.15: atomic, rebind changes them while the game runs)
+    std::atomic<int> key_[4] = {};   // (Timeless Aether 0.0.15: atomic, rebind changes them while the game runs)
     std::atomic<int> keys_abx_{0}, keys_y_{0};
-    std::atomic<bool> live_{false}, live_keys_{true};   // (ReLink-R 0.0.14, Auto)
+    std::atomic<bool> live_{false}, live_keys_{true};   // (Timeless Aether 0.0.14, Auto)
     std::atomic<int> gen_{0};
     std::atomic<int> announced_{-1};
     std::once_flag read_, latch_;
@@ -296,10 +296,10 @@ private:
 namespace mkwvk {
 // (gpu/vk/vk_prompt_tex.cpp: the renderer's one Replacer, its file <game folder>/prompts/keytex.bin)
 void prompt_tex_announce(int value);              // (vk_menu.cpp menu_option_set, HOS_PROMPTS_TEX_ID)
-void prompt_tex_keys(int id, int value);          // (ReLink-R 0.0.14: HOS_PROMPTS_KEYS_ID, HOS_PROMPTS_KEYS_Y_ID)
-void prompt_tex_device(int value);                // (ReLink-R 0.0.14: HOS_PROMPTS_DEVICE_ID)
-void prompt_tex_rebind(int a, int b, int x, int y);   // (ReLink-R 0.0.15: the menu rebound Switch A, B, X or Y's key)
-int prompt_tex_gen();                             // (ReLink-R 0.0.14: vk_texture.cpp, a letter chosen at another generation)
+void prompt_tex_keys(int id, int value);          // (Timeless Aether 0.0.14: HOS_PROMPTS_KEYS_ID, HOS_PROMPTS_KEYS_Y_ID)
+void prompt_tex_device(int value);                // (Timeless Aether 0.0.14: HOS_PROMPTS_DEVICE_ID)
+void prompt_tex_rebind(int a, int b, int x, int y);   // (Timeless Aether 0.0.15: the menu rebound Switch A, B, X or Y's key)
+int prompt_tex_gen();                             // (Timeless Aether 0.0.14: vk_texture.cpp, a letter chosen at another generation)
 int prompt_tex_apply(uint8_t* blocks);            // (vk_texture.cpp upload, a texture of the shape: prompt_tex_shape)
 int prompt_tex_state();                           // (vk_texture.cpp texture_touch: a letter uploaded before it was known)
 bool prompt_tex_recognised(const uint8_t* blocks);   // (vk_xfer.cpp copy_b2t)

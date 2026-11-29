@@ -1,4 +1,4 @@
-"""(ReLink-R 0.0.14, made by tools/prompts/kenney_contours.py: do not edit) The outlines of Kenney's Input Prompts 1.5
+"""(Timeless Aether 0.0.14, made by tools/prompts/kenney_contours.py: do not edit) The outlines of Kenney's Input Prompts 1.5
 Keyboard & Mouse glyphs (CC0: third_party/kenney_input_keyboard/License.txt) the keyboard button prompts use, as
 nx2/button_glyphs.py contours: name -> (advance, [contour, ...]); a contour is a list of ("L", p0, p1) and
 ("C", p0, c1, c2, p3), in font units of UPEM."""

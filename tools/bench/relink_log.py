@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A ReLink-R (or HeyListen) log as numbers: one row per window, medians per scene, the 60 FPS check, and A/B comparisons.
+"""A Timeless Aether (or HeyListen) log as numbers: one row per window, medians per scene, the 60 FPS check, and A/B comparisons.
 
     python -I tools/bench/relink_log.py LOG                      summary: busy windows per scene, medians and ranges
     python -I tools/bench/relink_log.py LOG --rows               every window (vk: every 120 presents; vi: every 5 s)
@@ -10,18 +10,18 @@
 Windows:
   vk  every 120 presents (Presentation Thread): draws, passes, GPU ms, the replay's CPU times, barriers, mirror syncs,
       write-backs, and the profiler's per-switch counters.
-  vi  every 5 s (the game's presents): FPS, present intervals; with ReLink-R 0.0.12+ (HOS_FRAME_STATS) the frame times by
+  vi  every 5 s (the game's presents): FPS, present intervals; with Timeless Aether 0.0.12+ (HOS_FRAME_STATS) the frame times by
       millisecond, so the 1 % low, frames over 20 ms and over 50 ms are exact to 1 ms. Older logs have only the coarse
       buckets: their 1 % low is a bound (each frame taken at its bucket's top) and "over 20 ms" counts frames over 22 ms.
 
-Scenes: ReLink-R 0.0.12+ logs the map ("oot: map Market_Child"); a window takes the map last logged before it. Without
+Scenes: Timeless Aether 0.0.12+ logs the map ("oot: map Market_Child"); a window takes the map last logged before it. Without
 map lines a window is "busy" when its frames have at least --min-draws draws (2000: the Market, Lon Lon Ranch), else "light".
 A vi window takes the draws of the vk windows that ended inside it.
 
-The 60 FPS acceptance (RELINK-R-60FPS-PLAN.md, section 1), per scene over >= 60 s: every 5-s window >= 59.5 FPS, 1 % low
+The 60 FPS acceptance (TIMELESS AETHER-60FPS-PLAN.md, section 1), per scene over >= 60 s: every 5-s window >= 59.5 FPS, 1 % low
 >= 57 FPS, frames over 20 ms <= 1 per 10 s, no frame over 50 ms.
 
-ReLink-R 0.0.12 (Phase 0 of the 60 FPS plan). No dependencies beyond Python 3.8.
+Timeless Aether 0.0.12 (Phase 0 of the 60 FPS plan). No dependencies beyond Python 3.8.
 """
 import argparse
 import csv
@@ -188,7 +188,7 @@ class Log:
                     for k, v in pend.get("replay", {}).items():
                         win["cpu_" + k.replace(" ", "_")] = v
                     win.update(pend.get("mirrors", {}))
-                    if msdiff:   # (ReLink-R 0.0.13: the chunk diff's last report, a submit -> a frame)
+                    if msdiff:   # (Timeless Aether 0.0.13: the chunk diff's last report, a submit -> a frame)
                         k = win["submits"] or 6
                         win["msdiff_mode"] = msdiff[0]
                         win["msdiff_snap_mb"], win["msdiff_skip_mb"], win["msdiff_live_mb"], win["msdiff_cpu_ms"] = (

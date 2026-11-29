@@ -13,7 +13,7 @@ static class Storage
 {
     public static string Base
     {
-        // (Timeless Aether 0.1.1) %LOCALAPPDATA%\Timeless Aether; a PC that had ReLink-R keeps its %LOCALAPPDATA%\ReLink-R as it is (the
+        // (Timeless Aether 0.1.1) %LOCALAPPDATA%\Timeless Aether; a PC that had Timeless Aether keeps its %LOCALAPPDATA%\Timeless Aether as it is (the
         // installed versions, install.json, the build files): nothing moved, no second folder. launcher/setup/setup.c app_base: same rule
         get
         {
@@ -22,7 +22,7 @@ static class Storage
             var old = Path.Combine(root, "ReLink-R");
             return !Directory.Exists(now) && Directory.Exists(old) ? old : now;
         }
-    }   //   // (ReLink-R: apart from Project ReLink's
+    }   //   // (Timeless Aether: apart from Project ReLink's
 
     /// About what a build leaves in the build files folder (the translated code and its compiled objects): said before the build
     public const long BuildFilesBytes = 4L << 30;

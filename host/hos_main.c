@@ -1108,7 +1108,7 @@ static void oot_capture_tick(Ctx *c, uint64_t actor, int64_t now) {
     rx_option_set(OOT_TP_CAPTURE_ID, place);
 }
 
-/* (ReLink-R 0.0.12, the 60 FPS plan's Phase 0) HOS_MAP_LOG (on; =0 off): the map Link is in (Sequence_CurrentBanc, as the age
+/* (Timeless Aether 0.0.12, the 60 FPS plan's Phase 0) HOS_MAP_LOG (on; =0 off): the map Link is in (Sequence_CurrentBanc, as the age
    toggle reads it), looked at once a second from the player's update and logged when it changes ("oot: map now Market_Child"),
    so tools/bench/relink_log.py can tell the Market's frames from Lon Lon Ranch's. Read only: nothing of the game's is changed */
 static void oot_map_note(Ctx *c, int64_t now) {
@@ -1138,7 +1138,7 @@ static void oot_update_player_cheats(Ctx *c, uint64_t actor, uint64_t components
     int action = rx_option(HOS_OPT_CHEAT_ACTION, 0);
     if (!action) action = __atomic_exchange_n(&hos_oot_live_action, 0, __ATOMIC_RELAXED);
     oot_teleport_followup(c);
-    oot_map_note(c, now);   /* (ReLink-R 0.0.12, HOS_MAP_LOG) */
+    oot_map_note(c, now);   /* (Timeless Aether 0.0.12, HOS_MAP_LOG) */
     oot_inventory_refresh(c, now);
     oot_capture_tick(c, actor, now);   /* (relink: the Travel page's pictures) */
     if (action >= OOT_CHEAT_ITEM_ACTION && action < OOT_CHEAT_ITEM_ACTION + 256 * (int)OOT_ITEM_COUNT) {

@@ -50,7 +50,7 @@ public partial class MainWindow
         if (s.Folder != "") outPath = s.Folder;
         if (c == null) return;
         if (s.Folder == "" && !string.IsNullOrEmpty(c.Out)) outPath = c.Out;
-        if (Game.ProjectReLinks(outPath)) outPath = Settings.DefaultFolder;   // (ReLink-R 0.0.4: never into Project ReLink's folder)
+        if (Game.ProjectReLinks(outPath)) outPath = Settings.DefaultFolder;   // (Timeless Aether 0.0.4: never into Project ReLink's folder)
         if (c.Romfs != null && c.Exefs != null && Directory.Exists(c.Romfs) && File.Exists(Path.Combine(c.Exefs, "main")))
         {
             romfs = c.Romfs;
@@ -324,7 +324,7 @@ public partial class MainWindow
     void BrowseOut(object sender, RoutedEventArgs e)
     {
         var picked = PickFolder(L("Choisir où installer le jeu", "Choose where the game goes"));
-        // (ReLink-R 0.0.4) a folder holding Project ReLink's game gets a Timeless Aether folder of its own beside it, the two installs apart
+        // (Timeless Aether 0.0.4) a folder holding Project ReLink's game gets a Timeless Aether folder of its own beside it, the two installs apart
         if (picked != null && Game.ProjectReLinks(picked))
         {
             var beside = Path.Combine(Path.GetDirectoryName(picked.TrimEnd('\\', '/')) ?? picked, "Timeless Aether");
@@ -532,7 +532,7 @@ public partial class MainWindow
     {
         f = Math.Clamp(f, 0, 1);
         PercentText.Text = $"{(int)(f * 100)} %";
-        // (ReLink-R 0.0.3: the sword's blade gold as far as the install is)
+        // (Timeless Aether 0.0.3: the sword's blade gold as far as the install is)
         BladeDone.Width = new GridLength(f, GridUnitType.Star);
         BladeLeft.Width = new GridLength(1 - f, GridUnitType.Star);
     }

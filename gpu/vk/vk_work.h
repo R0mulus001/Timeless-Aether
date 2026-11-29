@@ -10,7 +10,7 @@
 
 namespace mkwvk {
 extern std::atomic<uint64_t> work_epoch;   // (vk_texture.cpp)
-// (ReLink-R 0.0.4) this thread's own count of the same commands: RX_VK_DISPATCH_HAZARDS (vk_draw.cpp) asks whether the thread
+// (Timeless Aether 0.0.4) this thread's own count of the same commands: RX_VK_DISPATCH_HAZARDS (vk_draw.cpp) asks whether the thread
 // recorded anything between two dispatches, which the shared count cannot say while other threads record their own work
 inline thread_local uint64_t thread_work = 0;
 inline void note_work() {

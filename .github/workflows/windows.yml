@@ -71,7 +71,7 @@ jobs:
 
       # (the list of the newest stable release other than this tag: its tool parts, its prebuilt third_party files and its play
       # profile. A release must have one; any other run goes on without, and its package then has only the app and .NET parts)
-      # (ReLink-R: upstream pixl27/ProjectReLink is the second place looked in, until a release of this fork has the parts)
+      # (Timeless Aether: upstream pixl27/ProjectReLink is the second place looked in, until a release of this fork has the parts)
       - name: The latest release's setup list
         env:
           GH_TOKEN: ${{ github.token }}
@@ -151,7 +151,7 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ReLink-windows
+          name: TimelessAether-windows
           path: dist/
           if-no-files-found: error
 
@@ -199,7 +199,7 @@ jobs:
           key: ${{ steps.llvm.outputs.name }}
       - name: llvm-mingw
         run: echo "RELINK_MINGW=$(python -I scripts/release_parts.py llvm-mingw "$RUNNER_TEMP/llvm")" >> "$GITHUB_ENV"
-      # (ReLink-R 0.0.5: the game's runtime, host/*.c, compiled as a player's PC compiles it, syntax only: it used to be checked
+      # (Timeless Aether 0.0.5: the game's runtime, host/*.c, compiled as a player's PC compiles it, syntax only: it used to be checked
       # only there, in the middle of an install)
       - name: The game's runtime compiles
         run: python -I scripts/check_host.py "$RELINK_MINGW/bin/x86_64-w64-mingw32-clang"
@@ -239,7 +239,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ReLink-windows
+          name: TimelessAether-windows
           path: dist
       # (named by their SHA-256: a part already there is the same file and is not uploaded again. Before the list, which names them)
       - name: New parts to builder-parts

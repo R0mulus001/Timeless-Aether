@@ -636,7 +636,7 @@ MENU_HINTS(hn_pad_layout, 0, "The Switch's order: A on the right, B at the botto
            "Bindings of your own, from the Controls page.")
 // (relink) Button prompts: the game's button font, made for the family and the bindings at the start (host/prompts.c)
 const char* tx_button_prompts(int v) {
-    static const char* t[] = {"Nintendo", "Xbox", "PlayStation", "Keyboard", "Auto"};   // (ReLink-R 0.0.14: 3, 4)
+    static const char* t[] = {"Nintendo", "Xbox", "PlayStation", "Keyboard", "Auto"};   // (Timeless Aether 0.0.14: 3, 4)
     return t[std::clamp(v, 0, 4)];
 }
 MENU_HINTS(hn_button_prompts, 0, "The game's own: the Switch's letters.",
@@ -791,7 +791,7 @@ Row rows[] = {
      "game starts.", hn_button_prompts, true, true},
     {TAB_CONTROLS, "Controls", nullptr, 0, 0, 0, nullptr,   // (relink: opens its page)
      "Which gamepad button and which keys press each of the Switch's buttons."},
-    {TAB_CONTROLS, "Keyboard & mouse map", nullptr, 0, 0, 0, nullptr,   // (ReLink-R 0.0.15: the Controls page's map view)
+    {TAB_CONTROLS, "Keyboard & mouse map", nullptr, 0, 0, 0, nullptr,   // (Timeless Aether 0.0.15: the Controls page's map view)
      "Your keyboard and mouse as a picture: which key or mouse button presses each of the Switch's buttons, and Timeless Aether's own keys."},
     {TAB_GAMEPLAY, "Quit game", nullptr, 0, 0, 0, nullptr,   // (relink, issue 32: asks first, then closes the game)
      "Closes the game, as closing its window does. Your settings are kept; progress since your last save is not."},
@@ -953,7 +953,7 @@ bool row_shown(int i) {
            (rows[i].value != &opts.fg_kind || dlss_built()) &&   // (relink: the Frame generator row in a build with DLSS)
            // (relink, 0.7.9.3: one Sharpness row: DLSS's, DLAA's and FSR's own value while one of them is chosen)
            (rows[i].value != &opts.sharpness || !up_sharpened()) && (rows[i].value != &opts.up_sharpness || up_sharpened()) &&
-           rows[i].value != &opts.menu_dark;   // (ReLink-R: one look, its night; no Menu look row)
+           rows[i].value != &opts.menu_dark;   // (Timeless Aether: one look, its night; no Menu look row)
 }
 int tab_row_count(int t) {
     int c = 0;
@@ -1020,7 +1020,7 @@ bool menu_refresh = false;
 // (relink) the mouse (menu_tick): the tab under the cursor (-1 none); the slider held with the left button (its row in
 // the tab, -1 none)
 int hover_tab = -1;   // (TAB_COUNT, TAB_COUNT + 1: the tab strip's end chips, the previous and the next tab)
-// (ReLink-R 0.0.15, HeyListen's prompt bar) the device the menu's own prompts show, one at a time: 1 the keyboard (and mouse),
+// (Timeless Aether 0.0.15, HeyListen's prompt bar) the device the menu's own prompts show, one at a time: 1 the keyboard (and mouse),
 // 2 a controller; the last that pressed something while the menu is open, Auto prompts' device in use before that
 int menu_dev = 1;
 bool menu_dev_chosen = false;   // (something was pressed in the menu: Auto's device no longer decides)
@@ -1452,7 +1452,7 @@ void fill(HDC dc, int x, int y, int w, int h, COLORREF c) {
 }
 
 namespace cart {
-// (ReLink-R: the night violet and gold look; the names keep the cartridge's parts: the shell around the label, the grooves on
+// (Timeless Aether: the night violet and gold look; the names keep the cartridge's parts: the shell around the label, the grooves on
 // it, the label the rows are on, its ink)
 constexpr COLORREF kShell = RGB(0x0F, 0x0D, 0x24), kGroove = RGB(0x19, 0x16, 0x36), kLabel = RGB(0x1C, 0x19, 0x40),
                    kInk = RGB(0xEE, 0xEB, 0xFA), kSoft = RGB(0xB3, 0xAD, 0xD6), kFaint = RGB(0x8F, 0x89, 0xB8),
@@ -1464,7 +1464,7 @@ struct TabLook { COLORREF strip, on, tint, edge; };
 constexpr TabLook kTabs[3] = {{RGB(0x6A, 0x5A, 0xE6), RGB(255, 255, 255), RGB(0x2B, 0x27, 0x66), RGB(0xE2, 0xBE, 0x5A)},
                               {RGB(0x4B, 0x3C, 0xC4), RGB(255, 255, 255), RGB(0x26, 0x22, 0x52), RGB(0xE2, 0xBE, 0x5A)},
                               {RGB(0x3F, 0x37, 0xA0), RGB(255, 255, 255), RGB(0x22, 0x20, 0x4E), RGB(0xE2, 0xBE, 0x5A)}};
-// (ReLink-R) the tag's edge and the words on the yellow; one look only, ReLink-R's night: Project ReLink's Menu look row (light or
+// (Timeless Aether) the tag's edge and the words on the yellow; one look only, Timeless Aether's night: Project ReLink's Menu look row (light or
 // dark cartridge, opts.menu_dark) is not shown and set_look keeps these colours
 constexpr COLORREF kTagEdge = RGB(0xE3, 0xC4, 0x74), kOnYellow = RGB(0x1A, 0x15, 0x30);
 inline void set_look(bool) {}
@@ -1503,7 +1503,7 @@ void triangle(HDC dc, int cx, int cy, int size, int dir, COLORREF c) {
 } // namespace cart
 
 /// (relink) The menu's pages other than the options in the same cartridge: the shell and the label over the whole bitmap
-/// (round corners see-through: menu_bmp is keyed), and the page's title at the label's top left (ReLink-R 0.0.3: on the label,
+/// (round corners see-through: menu_bmp is keyed), and the page's title at the label's top left (Timeless Aether 0.0.3: on the label,
 /// no strip and no grooves). The pages keep their own layout under it (vk_menu_hit.h): the strip stays above 38 * s
 void cart_page(HDC dc, int w, int h, int s, const char* title, COLORREF strip, COLORREF on) {
     using namespace cart;
@@ -1512,7 +1512,7 @@ void cart_page(HDC dc, int w, int h, int s, const char* title, COLORREF strip, C
     startup_gdi::round_rect(dc, 5 * s, 7 * s, w - 10 * s, h - 12 * s, 7 * s, kLabel);
     HFONT f = face(17.0f * (float)s, 3);
     HGDIOBJ old = SelectObject(dc, f);
-    (void)strip, (void)on;   // (ReLink-R 0.0.3: the title on the label itself, as the drafts have it; no strip of colour)
+    (void)strip, (void)on;   // (Timeless Aether 0.0.3: the title on the label itself, as the drafts have it; no strip of colour)
     SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, kInk);
     TextOutA(dc, 5 * s + 14 * s, 7 * s + (31 * s - text_h(dc)) / 2, title, (int)strlen(title));
@@ -1842,7 +1842,7 @@ int& opt_scroll = opt_sc.px;   // (how far the rows are scrolled up, in pixels, 
 /// Where paint_options put each part, in the menu's pixels (the mouse: menu_tick)
 struct OptHit {
     int tab_l[TAB_COUNT] = {}, tab_r[TAB_COUNT] = {}, tabs_bottom = 0;
-    int chip_l[2] = {}, chip_r[2] = {};   // (ReLink-R 0.0.15: the strip's end chips, the previous and the next tab)
+    int chip_l[2] = {}, chip_r[2] = {};   // (Timeless Aether 0.0.15: the strip's end chips, the previous and the next tab)
     int body_top = 0, body_bottom = 0;            // (the rows' visible band)
     int rows = 0, row_top[kRows] = {}, row_bottom[kRows] = {};
     int kind[kRows] = {};                         // (0 a list, 1 a switch, 2 choices, 3 a slider, 4 a page)
@@ -1869,7 +1869,7 @@ int opt_help_most(float u) {
     HDC dc = CreateCompatibleDC(nullptr);
     HFONT f = cart::face(13 * u, 0);
     HGDIOBJ old = SelectObject(dc, f);
-    const int width = (int)((360 - 40 - 14) * u);   // (ReLink-R 0.0.14: the pane's text, kOptPaneW less its margins and the hint's bar)
+    const int width = (int)((360 - 40 - 14) * u);   // (Timeless Aether 0.0.14: the pane's text, kOptPaneW less its margins and the hint's bar)
     int most = 0;
     for (const Row& r : rows) {
         int hint = 0;
@@ -1882,7 +1882,7 @@ int opt_help_most(float u) {
 }
 // (the frame's sizes, in its pixels at 720 lines)
 constexpr float kOptW = 680, kOptTop = 22, kOptTabH = 36, kOptRowH = 32, kOptHeadH = 24, kOptFootH = 36, kOptPendH = 34;
-// (ReLink-R 0.0.14, Longshot's settings layout in ReLink-R's colours) what the selected row does, in a pane of its own beside the
+// (Timeless Aether 0.0.14, Longshot's settings layout in Timeless Aether's colours) what the selected row does, in a pane of its own beside the
 // rows (Longshot's right-hand panel), not in a box under them: the rows keep their column, its width and every place a click finds
 constexpr float kOptPaneW = 360, kOptPaneGap = 12;
 /// The rows' height on tab t, the selected row's text left out
@@ -1909,12 +1909,12 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
     // the shell and the label (the corners outside it black: see-through, menu_bmp is keyed)
     startup_gdi::fill(dc, 0, 0, W, H, RGB(0, 0, 0));
     startup_gdi::round_rect(dc, 0, 0, W, H, P(14), kShell);
-    // (ReLink-R 0.0.14) the rows' column as before (kOptW wide), the description's pane at its right, the buttons' bar under both
+    // (Timeless Aether 0.0.14) the rows' column as before (kOptW wide), the description's pane at its right, the buttons' bar under both
     const int lx = P(10), lw = P(kOptW) - 2 * lx, ly = P(kOptTop), lh = H - ly - P(12) - P(kOptFootH);
     const int pane_x = lx + lw + P(kOptPaneGap), pane_w = W - pane_x - lx;
     startup_gdi::round_rect(dc, lx, ly, lw, lh, P(9), kLabel);
     startup_gdi::round_rect(dc, pane_x, ly + P(kOptTabH), pane_w, lh - P(kOptTabH), P(9), kLabel);
-    // (ReLink-R 0.0.3, the drafts) the name in the shell's band over the label, the logo's sword beside it
+    // (Timeless Aether 0.0.3, the drafts) the name in the shell's band over the label, the logo's sword beside it
     if (paint_bits) {
         GdiFlush();   // (what GDI has drawn first: the sword's pixels go over it)
         const auto UX = [u](float v) { return v * u; };
@@ -1931,11 +1931,11 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
         SetTextAlign(dc, TA_LEFT | TA_TOP);
         SelectObject(dc, was), DeleteObject(nf);
     }
-    // the tabs (ReLink-R 0.0.3, the drafts): rounded pills on the label, the shown one on the panel's violet with gold words;
+    // the tabs (Timeless Aether 0.0.3, the drafts): rounded pills on the label, the shown one on the panel's violet with gold words;
     // each keeps the place and width it had as a strip (the shown one wider), so what a click finds is unchanged
     static const char* const titles[TAB_COUNT] = {"Graphics", "Gameplay", "Controls"};
     const float units = 1.3f + (TAB_COUNT - 1);
-    // (ReLink-R 0.0.15, HeyListen's tab strip) the previous and the next tab's key at the strip's ends: Q and E, or LB and RB
+    // (Timeless Aether 0.0.15, HeyListen's tab strip) the previous and the next tab's key at the strip's ends: Q and E, or LB and RB
     const int chip_w = P(32), tabs_l = lx + chip_w + P(6), tabs_w = lw - 2 * (chip_w + P(6));
     {
         HFONT f = face(11.5f * u, 2);
@@ -1968,7 +1968,7 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
     }
     opt_hit.tabs_bottom = ly + P(kOptTabH);
     startup_gdi::fill(dc, lx, ly + P(kOptTabH), lw, P(9), kLabel);   // (the label again under the strips' round bottoms)
-    {   // (ReLink-R 0.0.14) the version at the top's right, over the pane
+    {   // (Timeless Aether 0.0.14) the version at the top's right, over the pane
         HFONT vf = face(12 * u, 0);
         HGDIOBJ was = SelectObject(dc, vf);
         SetTextColor(dc, kFaint);
@@ -1978,7 +1978,7 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
     }
     // the bottom: what the selected row does, the restart line when one is pending, then the buttons
     const bool pending = restart_pending() != 0;
-    const int foot_top = ly + lh;   // (ReLink-R 0.0.14: the buttons' bar, under the column and the pane)
+    const int foot_top = ly + lh;   // (Timeless Aether 0.0.14: the buttons' bar, under the column and the pane)
     const int help_top = foot_top - P(6);   // (the rows go down to the bar: what the selected one does is in the pane)
     HFONT small = face(12.5f * u, 1);
     HGDIOBJ old = SelectObject(dc, small);
@@ -1996,7 +1996,7 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
     HFONT name_f = face(15 * u, 0), name_b = face(15 * u, 2), value_f = face(14 * u, 0), chip_f = face(13 * u, 0),
           chip_b = face(13 * u, 2), head_f = face(10.5f * u, 2), help_f = face(13 * u, 0), tag_f = face(9.5f * u, 2);
     const int n = tab_row_count(cur_tab), sel = tab_selected[cur_tab];
-    const int help_w = pane_w - P(40);   // (ReLink-R 0.0.14: in the pane)
+    const int help_w = pane_w - P(40);   // (Timeless Aether 0.0.14: in the pane)
     SelectObject(dc, help_f);
     const Row& selected = rows[tab_row_to_global(cur_tab, sel)];
     // (the rows' places, all one height; scrolled so the selected one shows when they do not all fit)
@@ -2024,7 +2024,7 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
         if (head_at[k] >= 0) {
             int place = 0;
             SelectObject(dc, head_f);
-            SetTextColor(dc, kYellow);   // (ReLink-R 0.0.14: the heading in the accent, a rule after it)
+            SetTextColor(dc, kYellow);   // (Timeless Aether 0.0.14: the heading in the accent, a rule after it)
             const char* g = row_group(gi, &place);
             const int hy = body_top + head_at[k] - opt_scroll + P(10);
             startup_gdi::spaced(dc, g, body_l + P(6), hy, P(2.5f), false);
@@ -2033,7 +2033,7 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
         }
         const int top = body_top + top_at[k] - opt_scroll, rh = P(kOptRowH);
         opt_hit.row_top[k] = top, opt_hit.row_bottom[k] = top + rh;
-        {   // (ReLink-R 0.0.14) each row a card: its edge, its face, and its control's field (the right half, darker)
+        {   // (Timeless Aether 0.0.14) each row a card: its edge, its face, and its control's field (the right half, darker)
             const int b = std::max(1, P(1)), ct = top + P(2), chh = rh - P(4);
             startup_gdi::round_rect(dc, body_l, ct, body_r - body_l, chh, P(7), on ? look.edge : kRule);
             startup_gdi::round_rect(dc, body_l + b, ct + b, body_r - body_l - 2 * b, chh - 2 * b, P(6), on ? look.tint : kGroove);
@@ -2137,7 +2137,7 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
     }
     SelectClipRgn(dc, nullptr);
     DeleteObject(clip);
-    {   // (ReLink-R 0.0.14, Longshot's right-hand panel) the selected row's name, what it does, and the line on its value
+    {   // (Timeless Aether 0.0.14, Longshot's right-hand panel) the selected row's name, what it does, and the line on its value
         const int px = pane_x + P(20);
         int py = ly + P(kOptTabH) + P(18);
         SelectObject(dc, name_b);
@@ -2155,12 +2155,12 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
         }
     }
     scroll_bar(dc, opt_sc, body_r + P(2), u, look.strip);   // (more above or below: the bar on the right)
-    // the buttons: what the selected row's buttons do, Back, the tabs (ReLink-R 0.0.14: the bar under the column and the pane,
+    // the buttons: what the selected row's buttons do, Back, the tabs (Timeless Aether 0.0.14: the bar under the column and the pane,
     // its pad buttons at the left and the keys at the right, as key caps)
     SelectObject(dc, small);
     const int fy = foot_top + P(kOptFootH) / 2 + P(2);
     int fx = lx + P(16);
-    // (ReLink-R 0.0.15, HeyListen's prompt bar) one device's prompts at a time, the one in use: the keyboard's keys as key caps,
+    // (Timeless Aether 0.0.15, HeyListen's prompt bar) one device's prompts at a time, the one in use: the keyboard's keys as key caps,
     // or the controller's buttons; what the selected row's confirm does first, then Change, Choose, the tabs and Close
     const int skind = row_kind(selected);
     const auto glyph = [&](const char* letter, COLORREF c) {
@@ -2216,13 +2216,13 @@ void paint_options(HDC dc, uint32_t w, uint32_t h) {
     if (pad) glyph("B", kGreen);
     else keycap("Esc");
     say("Close");
-    SelectObject(dc, old);   // (ReLink-R 0.0.14: the version is at the top's right)
+    SelectObject(dc, old);   // (Timeless Aether 0.0.14: the version is at the top's right)
     for (HFONT f : {small, name_f, name_b, value_f, chip_f, chip_b, head_f, help_f, tag_f}) DeleteObject(f);
 }
 /// The options page's size at a window of w x h: the frame at the scale that fits, as tall as its longest tab with the
 /// tallest text open, or the window's height less a margin (the rows scroll then)
 void options_size(uint32_t w, uint32_t h, uint32_t* mw, uint32_t* mh) {
-    float u = std::min((float)h / 720.0f, ((float)w - 32.0f) / (kOptW + kOptPaneW + kOptPaneGap));   // (ReLink-R 0.0.14: the pane)
+    float u = std::min((float)h / 720.0f, ((float)w - 32.0f) / (kOptW + kOptPaneW + kOptPaneGap));   // (Timeless Aether 0.0.14: the pane)
     u = std::clamp(u, 0.6f, 4.0f);
     static float measured_at = -1;
     static int help_most = 0;
@@ -2232,7 +2232,7 @@ void options_size(uint32_t w, uint32_t h, uint32_t* mw, uint32_t* mh) {
     float rows_h = 0;
     for (int t = 0; t < TAB_COUNT; t++) rows_h = std::max(rows_h, opt_rows_h(t));
     const float pend = restart_pending() ? kOptPendH : 0;
-    // (ReLink-R 0.0.14) the rows' height, or the pane's (the name, the longest text, the restart line), whichever is more
+    // (Timeless Aether 0.0.14) the rows' height, or the pane's (the name, the longest text, the restart line), whichever is more
     const float rows_full = (kOptTop + kOptTabH + 6 + rows_h + 6 + kOptFootH + 12) * u;
     const float pane_full = (kOptTop + kOptTabH + 18 + 40 + 12 + pend + 8 + kOptFootH + 12) * u + (float)opt_help_box;
     const float full = std::max(rows_full, pane_full);
@@ -2910,8 +2910,8 @@ struct ControlsHit {
 int& controls_scroll = controls_sc.px;
 constexpr float kCtlPadX = 250, kCtlKeyX = 455, kCtlHelpH = 58;
 
-// ---- (ReLink-R 0.0.15) the Controls page's Keyboard & mouse view: the keyboard and the mouse as drawings, every key and mouse
-// button bound to one of the Switch's buttons filled in its group's colour with that button's name, ReLink-R's own keys in
+// ---- (Timeless Aether 0.0.15) the Controls page's Keyboard & mouse view: the keyboard and the mouse as drawings, every key and mouse
+// button bound to one of the Switch's buttons filled in its group's colour with that button's name, Timeless Aether's own keys in
 // yellow; read from the bindings at each paint, so a new binding on the Buttons view shows here at once. Tab (or LB / RB, Q / E)
 // switches between the two views; Enter goes to the Buttons view, a click on a bound key to its binding there ----
 int ctl_view = 0;   // (0 the Buttons list, 1 the Keyboard & mouse map)
@@ -2927,7 +2927,7 @@ const char* kbm_short(int i) {
                                     "D-Lt", "D-Rt", "Fwd", "Back", "Left", "Right", "C-Up", "C-Dn", "C-Lt", "C-Rt"};
     return i >= 0 && i < (int)std::size(t) ? t[i] : "?";
 }
-COLORREF kbm_colour(int g) {   // (ReLink-R's night palette; 6: ReLink-R's own keys)
+COLORREF kbm_colour(int g) {   // (Timeless Aether's night palette; 6: Timeless Aether's own keys)
     using namespace cart;
     switch (g) {
     case 0: return kBlue;
@@ -2941,7 +2941,7 @@ COLORREF kbm_colour(int g) {   // (ReLink-R's night palette; 6: ReLink-R's own k
 }
 bool kbm_dark_text(int g) { return g == 1 || g == 4 || g == 6; }
 const char* const kKbmGroupName[7] = {"Face buttons", "Shoulders", "Plus, Minus, sticks", "D-pad", "Move", "Camera", "Timeless Aether keys"};
-/// What each key and mouse button does now: the controls bound to it (their index) and ReLink-R's own keys (their word)
+/// What each key and mouse button does now: the controls bound to it (their index) and Timeless Aether's own keys (their word)
 struct KbmUse { std::vector<int> controls; std::string own; };
 std::map<int, KbmUse> kbm_uses() {
     std::map<int, KbmUse> m;
@@ -3066,7 +3066,7 @@ void paint_kbm_map(HDC dc, uint32_t w, uint32_t h) {
     row(r1 + 3, {{VK_UP, "Up", 1}}, nx + 1);
     row(r1 + 4, {{VK_LEFT, "Left", 1}, {VK_DOWN, "Down", 1}, {VK_RIGHT, "Right", 1}}, nx);
     // under the keyboard: the mouse (its body, the two buttons, the wheel's button, the side buttons) and what it does at the
-    // left; the colours, ReLink-R's own keys and the bindings the drawing has no key for at the right
+    // left; the colours, Timeless Aether's own keys and the bindings the drawing has no key for at the right
     const int below = ky0 + (int)std::lround((r1 + 5) * unit) + P(22);
     const auto heading = [&](const char* t, int x, int y) {
         SelectObject(dc, head_f);
@@ -3135,7 +3135,7 @@ void paint_kbm_map(HDC dc, uint32_t w, uint32_t h) {
             x += need;
         }
         y += text_h(dc) + P(14);
-        heading("RELINK-R KEYS", col2, y);
+        heading("TIMELESS AETHER KEYS", col2, y);
         y += P(22);
         SelectObject(dc, leg_f);
         SetTextColor(dc, kSoft);
@@ -3197,7 +3197,7 @@ void paint_kbm_map(HDC dc, uint32_t w, uint32_t h) {
 
 
 void paint_controls_cart(HDC dc, uint32_t w, uint32_t h) {
-    if (ctl_view) return paint_kbm_map(dc, w, h);   // (ReLink-R 0.0.15: the Keyboard & mouse view)
+    if (ctl_view) return paint_kbm_map(dc, w, h);   // (Timeless Aether 0.0.15: the Keyboard & mouse view)
     using namespace cart;
     const float u = opt_u;
     const auto P = [u](float v) { return (int)std::lround(v * u); };
@@ -4065,8 +4065,8 @@ int menu_item_count(int i) { return i >= 0 && i < kItems ? item_counts[i].load(s
 int menu_link_age() { return link_age.load(std::memory_order_relaxed); }
 void menu_option_set(int id, int value) {
     if (id == HOS_PROMPTS_TEX_ID) return prompt_tex_announce(value);   // (relink: the button font's family and bindings, host/prompts.c)
-    if (id == HOS_PROMPTS_KEYS_ID || id == HOS_PROMPTS_KEYS_Y_ID) return prompt_tex_keys(id, value);   // (ReLink-R 0.0.14)
-    if (id == HOS_PROMPTS_DEVICE_ID) {   // (ReLink-R 0.0.14: Auto's device in use; 0.0.15: the menu's prompts too, until it is used)
+    if (id == HOS_PROMPTS_KEYS_ID || id == HOS_PROMPTS_KEYS_Y_ID) return prompt_tex_keys(id, value);   // (Timeless Aether 0.0.14)
+    if (id == HOS_PROMPTS_DEVICE_ID) {   // (Timeless Aether 0.0.14: Auto's device in use; 0.0.15: the menu's prompts too, until it is used)
         if (!menu_dev_chosen && (value == 1 || value == 2)) menu_dev = value;
         return prompt_tex_device(value);
     }
@@ -4267,7 +4267,7 @@ void menu_tick() {
         last_x = mx, last_y = my, mouse_read = true;                     // menu as it opens leaves the selection alone)
         if (!mouse) ptr.pressed = 0, ptr.wheel = 0;
     }
-    {   // (ReLink-R 0.0.15) the device the menu's prompts show: the last that pressed something while it is open
+    {   // (Timeless Aether 0.0.15) the device the menu's prompts show: the last that pressed something while it is open
         bool keys_any = mouse && (ptr.pressed || ptr.wheel);
         for (int i = 1; i < K_N; i++) keys_any |= held[i];
         const int was = menu_dev;
@@ -4335,7 +4335,7 @@ void menu_tick() {
         }
         if (changed && open_now.load()) redraw_menu(scale);
     } else if (open_now.load() && page == 1) {   // (relink) the Controls page
-        // (ReLink-R 0.0.15) a key bound anew to Switch A, B, X or Y: the HUD cross's keyboard letters follow at once (the first
+        // (Timeless Aether 0.0.15) a key bound anew to Switch A, B, X or Y: the HUD cross's keyboard letters follow at once (the first
         // key, or the second when the first is cleared, as host/prompts.c chose them at the start)
         const auto rebound = [] {
             const auto key = [](int b) {
@@ -4372,7 +4372,7 @@ void menu_tick() {
                     save();
                 }
             }
-        } else if (ctl_view) {   // (ReLink-R 0.0.15) the Keyboard & mouse view: Tab, LB / RB the Buttons view, Enter too, Esc back
+        } else if (ctl_view) {   // (Timeless Aether 0.0.15) the Keyboard & mouse view: Tab, LB / RB the Buttons view, Enter too, Esc back
             if (mouse && (ptr.pressed & HOS_MOUSE_LEFT)) {   // (a click on a key: its binding on the Buttons view)
                 for (const KbmHitKey& k : kbm_hit)
                     if (mx >= k.l && mx < k.r && my >= k.t && my < k.b) {
@@ -4389,7 +4389,7 @@ void menu_tick() {
             if (press[5]) page = 0, ctl_view = 0, changed = true;
             else if (tab_left || tab_right || press[7]) ctl_view = 0, changed = true;
         } else {
-            if (tab_left || tab_right) ctl_view = 1, changed = true;   // (ReLink-R 0.0.15: the Keyboard & mouse view)
+            if (tab_left || tab_right) ctl_view = 1, changed = true;   // (Timeless Aether 0.0.15: the Keyboard & mouse view)
             if (mouse) {   // (the mouse: the row under it selected, a click on a binding listens for its new input, on
                            // Reset resets; the wheel moves the selection, a right click goes back)
                 // (where paint_controls_cart put each row and column: controls_hit)
@@ -4643,7 +4643,7 @@ void menu_tick() {
             if (inside && my < oh.tabs_bottom) {
                 for (int t = 0; t < TAB_COUNT; t++)
                     if (mx >= oh.tab_l[t] && mx < oh.tab_r[t]) over_tab = t;
-                for (int c = 0; c < 2; c++)   // (ReLink-R 0.0.15: the end chips, the previous and the next tab)
+                for (int c = 0; c < 2; c++)   // (Timeless Aether 0.0.15: the end chips, the previous and the next tab)
                     if (mx >= oh.chip_l[c] && mx < oh.chip_r[c]) over_tab = TAB_COUNT + c;
             } else if (inside && my >= oh.body_top && my < oh.body_bottom) {
                 for (int k = 0; k < oh.rows && k < count; k++)

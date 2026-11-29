@@ -40,7 +40,7 @@ typedef struct Obj {
        condvar: its waiters, those a signal has given the mutex to and not yet out, the mutex they wait with
        (cv_mixed: waiters with more than one: no handoff) */
     int reserved;
-    int cv_waiting, cv_in, cv_owed, cv_mixed;   /* (ReLink-R 0.0.5: cv_waiting counted before cv->lk, read by Signal without it; cv_in: under cv->lk) */
+    int cv_waiting, cv_in, cv_owed, cv_mixed;   /* (Timeless Aether 0.0.5: cv_waiting counted before cv->lk, read by Signal without it; cv_in: under cv->lk) */
     struct Obj *cv_mutex, *cv_owed_mutex[8];
     /* multi-wait holder: its event; multi-wait: linked holders */
     uint64_t event;
@@ -400,7 +400,7 @@ static int wait_until(Obj *o, int64_t deadline) {
     if (!deadline) return hos_cv_sleep(&o->cv, &o->lk, INFINITE), 1;
     int64_t left = deadline - hos_now_ns();
     if (left <= 0) return 0;
-    const uint64_t ms = ((uint64_t)left + 999999) / 1000000;   /* (ReLink-R 0.0.5: a huge timeout does not wrap to a short one) */
+    const uint64_t ms = ((uint64_t)left + 999999) / 1000000;   /* (Timeless Aether 0.0.5: a huge timeout does not wrap to a short one) */
     hos_cv_sleep(&o->cv, &o->lk, ms >= INFINITE ? INFINITE - 1 : (DWORD)ms);
     return 1;
 }
@@ -416,7 +416,7 @@ typedef struct { uint64_t key; int n; } MwWatched;
 static MwWatched *mw_watched;
 static int mw_nwatched, mw_capwatched;
 static int mw_watch_incomplete;   /* failed registration: keep old global wakes for this process */
-/* (ReLink-R 0.0.5, from Longshot #1553 via HeyListen) A negative lookup without taking every event producer through
+/* (Timeless Aether 0.0.5, from Longshot #1553 via HeyListen) A negative lookup without taking every event producer through
    mw_lock: a count of watched keys per hash bucket, kept by the writers under mw_lock. The exact table still resolves
    collisions. HOS_MW_BUCKETS=0: every poke with a WaitAny waiting takes mw_lock, as before */
 static unsigned mw_watch_buckets[256];
@@ -466,7 +466,7 @@ static void poke_multiwait(Obj *o) {
 
 #if (defined(__x86_64__) || defined(_M_X64)) && !defined(__EMSCRIPTEN__)
 #include <emmintrin.h>
-static int64_t spin_ns(void) { return hos_spin_ns(); }   /* (ReLink-R 0.0.5: by the thread's role, hos_thread.c) */
+static int64_t spin_ns(void) { return hos_spin_ns(); }   /* (Timeless Aether 0.0.5: by the thread's role, hos_thread.c) */
 static int spin_begin(Obj *o, int *misses) {
     if (spin_ns() <= 0) return 0;
     static int adaptive = -1;
@@ -571,7 +571,7 @@ static int handoff_on(void) {   /* HOS_NO_HANDOFF=1: the old way (any thread may
     return v;
 }
 /* a waiter in: (cv->lk held) */
-/* (ReLink-R 0.0.5, from Hookshot #2708) a waiter counted in for SignalConditionVariable's check, before it takes cv->lk:
+/* (Timeless Aether 0.0.5, from Hookshot #2708) a waiter counted in for SignalConditionVariable's check, before it takes cv->lk:
    a signal that reads 0 then came before this waiter started to wait. cv_leave counts it out */
 static void cv_count_in(Obj *cv) { __atomic_add_fetch(&cv->cv_waiting, 1, __ATOMIC_SEQ_CST); }
 static void cv_enter(Obj *cv, Obj *m) {
@@ -920,7 +920,7 @@ HLE(_ZN2nn2os28IsMutexLockedByCurrentThreadEPKNS0_9MutexTypeE) {
 /* ---- condition variable ---------------------------------------------------------------------------------- */
 HLE(_ZN2nn2os27InitializeConditionVariableEPNS0_21ConditionVariableTypeE) { fresh(ARG(0), K_COND); }
 HLE(_ZN2nn2os25FinalizeConditionVariableEPNS0_21ConditionVariableTypeE) { drop(ARG(0)); }
-/* (ReLink-R 0.0.5, from Hookshot #2708) A signal with no waiter returns at once (~2,500-2,800 signals a frame in Hyrule
+/* (Timeless Aether 0.0.5, from Hookshot #2708) A signal with no waiter returns at once (~2,500-2,800 signals a frame in Hyrule
    Field, none with a waiter in play: each took cv->lk and made a wake call), as glibc's pthread_cond_signal does. A waiter
    counts itself in (cv_count_in) before it takes cv->lk, so before mutex_release_all gives the guest mutex back: a
    signaller that holds the mutex sees it. HOS_CV_SIGNAL_ALWAYS=1: every signal takes the lock, as before */
@@ -976,7 +976,7 @@ static void event_init(uint64_t key, int signaled, int clear_mode) {
     e->signaled = signaled;
     e->autoclear = clear_mode == 1;   /* EventClearMode_AutoClear = 1, ManualClear = 0 */
 }
-/* (ReLink-R 0.0.5, from Longshot #1553 and its review fdee2857, via HeyListen) HOS_EVENT_FAST=0: an event is signalled,
+/* (Timeless Aether 0.0.5, from Longshot #1553 and its review fdee2857, via HeyListen) HOS_EVENT_FAST=0: an event is signalled,
    waited on and cleared under its lock, and every signal wakes every sleeper, as before. By default readiness is one
    atomic word: a signal sets it and takes e->lk only when a sleeper has registered (mwait, raised under e->lk before the
    sleeper's last look), a signal of an event already set does nothing more, and a waiter claims an auto-clear event with
@@ -1126,7 +1126,7 @@ static void inj_after_wait(void) {
 }
 
 static int event_wait(Obj *e, int64_t timeout_ns, int try_only) {
-    if (event_fast()) {   /* (ReLink-R 0.0.5, from Longshot #1553: event_signal) */
+    if (event_fast()) {   /* (Timeless Aether 0.0.5, from Longshot #1553: event_signal) */
         if (event_peek(e)) {
             if (!try_only) {
                 if (wake_lat_on()) wake_lat_note(0, 0);

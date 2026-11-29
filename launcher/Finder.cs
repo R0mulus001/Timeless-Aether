@@ -77,7 +77,7 @@ static class Finder
 
     public static string DesktopLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Timeless Aether.lnk");
     public static string StartLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Timeless Aether.lnk");
-    // (before 0.1.1 the shortcuts were named ReLink-R: removed when the new ones are made)
+    // (before 0.1.1 the shortcuts were named Timeless Aether: removed when the new ones are made)
     static readonly string[] OldLinks = {
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "ReLink-R.lnk"),
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "ReLink-R.lnk") };

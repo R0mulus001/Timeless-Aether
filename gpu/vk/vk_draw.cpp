@@ -3195,9 +3195,9 @@ thread_local std::vector<PeekBind> peek_binds;   // (build_descriptors fills it 
 struct SkySums { VkBuffer buffer = VK_NULL_HANDLE; VkDeviceSize offset = 0, size = 0; };
 thread_local SkySums sky_sums;
 thread_local SkySums meter_out;   // (relink, RX_VK_METER_ZERO: where an exposure program's sums were bound)
-thread_local uint64_t sky_sums_guest = 0;    // (ReLink-R 0.0.15, RX_VK_SKY_LOG: the sky sums' window's guest address)
-thread_local uint64_t meter_out_guest = 0;   // (ReLink-R 0.0.15, RX_VK_METER_LOG: that block's guest address)
-// (ReLink-R 0.0.4, RX_VK_DISPATCH_HAZARDS, default 1, 0: off) A dispatch after other dispatches waited for all of them (a full
+thread_local uint64_t sky_sums_guest = 0;    // (Timeless Aether 0.0.15, RX_VK_SKY_LOG: the sky sums' window's guest address)
+thread_local uint64_t meter_out_guest = 0;   // (Timeless Aether 0.0.15, RX_VK_METER_LOG: that block's guest address)
+// (Timeless Aether 0.0.4, RX_VK_DISPATCH_HAZARDS, default 1, 0: off) A dispatch after other dispatches waited for all of them (a full
 // barrier: ~160 a frame in Castle Town, each a few microseconds of an idle GPU, more on a laptop's GPU held to low clocks). It now
 // waits only when it has to: when nothing but dispatches was recorded since the last barrier, on the same command buffer, and no
 // buffer range it binds overlaps one an earlier dispatch since that barrier wrote (nor does any range it writes overlap one they
@@ -3213,14 +3213,14 @@ thread_local bool hz_build_unknown = true;         // (it reaches memory the ran
 thread_local std::vector<HzRange> hz_since;        // (the dispatches since the last barrier: their ranges)
 thread_local bool hz_since_ok = false;             // (all of them known, nothing else recorded since)
 thread_local uint64_t hz_epoch_after = 0;          // (thread_work right after the last of them)
-std::atomic<int64_t> st_pass_relaxed{0}, st_pass_full{0};   // (ReLink-R 0.0.6, RX_VK_GAME_ORDER: pass_start_barrier)
+std::atomic<int64_t> st_pass_relaxed{0}, st_pass_full{0};   // (Timeless Aether 0.0.6, RX_VK_GAME_ORDER: pass_start_barrier)
 thread_local VkCommandBuffer hz_cmd = VK_NULL_HANDLE;
 std::atomic<int64_t> st_hz_skipped{0}, st_hz_kept{0};
 bool dispatch_hazards_on() {
     static const bool on = !getenv("RX_VK_DISPATCH_HAZARDS") || atoi(getenv("RX_VK_DISPATCH_HAZARDS")) != 0;
     return on;
 }
-/// (ReLink-R 0.0.15) RX_VK_DISPATCH_HAZARDS_PAR=1: the same rule inside a parallel replay's segments. Every piece of the rule's state is the
+/// (Timeless Aether 0.0.15) RX_VK_DISPATCH_HAZARDS_PAR=1: the same rule inside a parallel replay's segments. Every piece of the rule's state is the
 /// recording thread's own (hz_since, hz_cmd, hz_epoch_after, thread_work) and a skip needs the dispatches before on the SAME command buffer
 /// with nothing else recorded since, so a segment's first dispatch (a new command buffer) always keeps its barrier, exactly as in serial
 /// replay. The heavy areas record their big command buffers in segments, where every dispatch kept a full barrier. Off unless set
@@ -3318,7 +3318,7 @@ void build_descriptors(const NvnState& s, const Program& p) {
     // (the exposure meter's and the sky light's programs have a buffer cleared right before them, after the barrier's place)
     hz_build_unknown = p.stages.size() != 1 || p.key == kSkySumsProgram || p.key == kSkyRgblProgram || p.key == 0x6ccba775ea111ee9ull ||
                        p.key == 0x435a0138b9013040ull || p.key == 0x592079442d7129daull;
-    for (const Stage& st : p.stages) {   // (ReLink-R 0.0.4, RX_VK_DISPATCH_HAZARDS: what the bindings do not show)
+    for (const Stage& st : p.stages) {   // (Timeless Aether 0.0.4, RX_VK_DISPATCH_HAZARDS: what the bindings do not show)
         const Shader::Info& in = st.info;
         if (in.uses_global_memory || in.stores_global_memory || in.num_global_tables || !in.image_descriptors.empty() ||
             !in.image_buffer_descriptors.empty() || !in.texture_buffer_descriptors.empty())
@@ -3835,11 +3835,11 @@ struct Pushed {
 };
 TLS_OBJECT(pushed, std::array<Pushed, 2>)   // [graphics, compute]
 } // namespace
-/// (ReLink-R 0.0.6, RX_VK_GAME_ORDER) pass-start barriers so far: fragment-only, full
+/// (Timeless Aether 0.0.6, RX_VK_GAME_ORDER) pass-start barriers so far: fragment-only, full
 void pass_barrier_stats(int64_t* relaxed, int64_t* full) {
     *relaxed = st_pass_relaxed.load(std::memory_order_relaxed), *full = st_pass_full.load(std::memory_order_relaxed);
 }
-/// (ReLink-R 0.0.4, RX_VK_DISPATCH_HAZARDS) the dispatches' barriers left out (independent of the dispatches since the last one)
+/// (Timeless Aether 0.0.4, RX_VK_DISPATCH_HAZARDS) the dispatches' barriers left out (independent of the dispatches since the last one)
 /// and recorded, so far
 void dispatch_hazard_stats(int64_t* skipped, int64_t* kept) {
     *skipped = st_hz_skipped.load(std::memory_order_relaxed), *kept = st_hz_kept.load(std::memory_order_relaxed);
@@ -4545,7 +4545,7 @@ bool targets_persistent(const Targets& at) {
     return at.depth && at.depth->first_render_frame && at.depth->first_render_frame < now;
 }
 
-// (ReLink-R 0.0.6, from Hookshot #2559, RX_VK_GAME_ORDER) Every draw pass began with a full barrier: the GPU emptied itself
+// (Timeless Aether 0.0.6, from Hookshot #2559, RX_VK_GAME_ORDER) Every draw pass began with a full barrier: the GPU emptied itself
 // before each pass, about 150 times a frame in the Market. A pass right after another one, on the same command buffer with nothing
 // recorded between (no copy, clear, fill, upload, dump nor the game's own barrier: each counts in thread_work, vk_work.h), waits only
 // in its fragment stages for what the passes before wrote; its vertex work starts at once. The game orders the rest itself: it
@@ -4567,7 +4567,7 @@ bool game_order() {
     }();
     return on;
 }
-// (ReLink-R 0.0.7, RX_VK_GAME_BARRIERS) The game's own barrier, as strong as its NVN flags ask. Every nvnCommandBufferBarrier was a
+// (Timeless Aether 0.0.7, RX_VK_GAME_BARRIERS) The game's own barrier, as strong as its NVN flags ask. Every nvnCommandBufferBarrier was a
 // full barrier (all commands before it, done and written, before any stage of any command after it starts): ~125 a frame in the
 // Market. ~70 of them are 0x12 (ORDER_FRAGMENTS | INVALIDATE_TEXTURE): "the fragments before are done and what they wrote can be
 // sampled before the fragments after start", which lets the next pass's vertex work run while the last one finishes. Such a barrier
@@ -4588,7 +4588,7 @@ std::atomic<int64_t> st_gb[4];
 bool game_barriers_on() {
     static const bool on = [] {
         const char* e = getenv("RX_VK_GAME_BARRIERS");
-        // (ReLink-R 0.0.10) off by default: no gain measured (0.0.8's Market 37.8 fps against 0.0.7's 36, inside the spread;
+        // (Timeless Aether 0.0.10) off by default: no gain measured (0.0.8's Market 37.8 fps against 0.0.7's 36, inside the spread;
         // HeyListen TICK-057 measured the same narrowing at 0-0.4 ms), and flicker seen in the Treasure Chest Shop on 0.0.9 with it on
         const bool v = e && *e && atoi(e) != 0;
         logf("vk: the game's barriers as strong as their flags ask (fragment ordering waits in the fragment stages only): %s "
@@ -4597,7 +4597,7 @@ bool game_barriers_on() {
     }();
     return on;
 }
-// (ReLink-R 0.0.8, RX_VK_GAME_BARRIERS_PAR) Also in a parallel replay. 0.0.7 kept those full, and the Market records its big command
+// (Timeless Aether 0.0.8, RX_VK_GAME_BARRIERS_PAR) Also in a parallel replay. 0.0.7 kept those full, and the Market records its big command
 // buffers in parallel: only 9-28 of its ~130 game barriers a frame were narrowed (log of 24 Nov). A parallel replay's segment is
 // recorded by one thread into a command buffer of its own (vk_replay.cpp, record_parallel), and everything the checks use is that
 // thread's: pass_end_cmd / pass_end_work, thread_work (vk_work.h), gb_cmd / gb_work, all reset when a recording begins
@@ -5305,7 +5305,7 @@ uint16_t draw_hazards(VkCommandBuffer cmd, const Program& p, const NvnState& s, 
 
 } // namespace
 
-// (ReLink-R 0.0.7, RX_VK_GAME_BARRIERS: vk_texture.h; outside the anonymous namespace, for vk_replay.cpp)
+// (Timeless Aether 0.0.7, RX_VK_GAME_BARRIERS: vk_texture.h; outside the anonymous namespace, for vk_replay.cpp)
 void game_barrier(VkCommandBuffer cmd, int32_t bits) { game_barrier_rec(cmd, bits); }
 void game_barrier_stats(int64_t out[4]) {
     for (int i = 0; i < 4; i++) out[i] = st_gb[i].load(std::memory_order_relaxed);
@@ -5388,7 +5388,7 @@ void mesh_conv_begin_recording();   // (below, with the indirect mesh draws' con
 } // namespace
 void draw_begin_recording(int slot, VkCommandBuffer cmd, uint64_t value) {
     rec_cmd = cmd;
-    mesh_conv_begin_recording();   // (ReLink-R 0.0.6, RX_VK_MESH_CONV read for the recording; the last batch let go)
+    mesh_conv_begin_recording();   // (Timeless Aether 0.0.6, RX_VK_MESH_CONV read for the recording; the last batch let go)
     rec_value = value;
     ParLock lk;
     if ((size_t)slot >= res.size()) res.resize((size_t)slot + 1);
@@ -5435,8 +5435,8 @@ void draw_begin_recording(int slot, VkCommandBuffer cmd, uint64_t value) {
     cur = &r;
     pass() = Pass{};
     work_since_barrier = false;
-    gb_cmd = VK_NULL_HANDLE;   // (ReLink-R 0.0.8: no narrowed game barrier carried into a new recording, whatever its handle held)
-    pass_end_cmd = VK_NULL_HANDLE;   // (ReLink-R 0.0.6: a new recording's first pass starts with a full barrier, whatever its handle held)
+    gb_cmd = VK_NULL_HANDLE;   // (Timeless Aether 0.0.8: no narrowed game barrier carried into a new recording, whatever its handle held)
+    pass_end_cmd = VK_NULL_HANDLE;   // (Timeless Aether 0.0.6: a new recording's first pass starts with a full barrier, whatever its handle held)
     last_dyn_valid = false, last_desc_valid = false, last_vb_valid = false, last_pipeline = VK_NULL_HANDLE;
     vertex_set.on = false, last_ib.on = false;
     descriptors_disturbed();
@@ -5688,7 +5688,7 @@ void end_pass(VkCommandBuffer cmd) {
     Pass& ps = pass();   // One TLS accessor for this recording thread's pass state.
     if (!ps.open) return;
     vkCmdEndRendering(cmd);
-    pass_end_cmd = cmd, pass_end_work = thread_work;   // (ReLink-R 0.0.6, RX_VK_GAME_ORDER: pass_start_barrier)
+    pass_end_cmd = cmd, pass_end_work = thread_work;   // (Timeless Aether 0.0.6, RX_VK_GAME_ORDER: pass_start_barrier)
     ps.open = false;
     if (ps.stand_in) {   // (relink, issue 21) what the pass rendered into stand-ins, back into the compressed targets
         full_barrier(cmd, "barrier (stand-in out)");
@@ -6495,7 +6495,7 @@ void StatsQuery::copy_args(VkCommandBuffer cmd, const DrawArgs& d, uint32_t inde
 // then each record's count word copied over x). RX_VK_MESH_IND_COUNT_WORD=1 takes the second word for the count
 // instead; RX_VK_MESH_IND_RAW=1 draws from the records as they are, as before. A first task other than 0 has no Vulkan
 // counterpart (as for the direct draws: drawn from 0).
-// (ReLink-R 0.0.6, from Longshot 9027e7374 via HeyListen c9603f66) RX_VK_MESH_CONV (mesh_conv.h): 0 as before, a pass split and
+// (Timeless Aether 0.0.6, from Longshot 9027e7374 via HeyListen c9603f66) RX_VK_MESH_CONV (mesh_conv.h): 0 as before, a pass split and
 // four barriers a draw; 1 the ring filled with 1s once, a draw's copy between two full barriers; 2 (the default) as 1, and the draws
 // after each barrier of the game's converted there at once (mesh_conv_batch), so they keep their passes. Grass, ferns and leaves are
 // these draws: in the Market and at Lon Lon Ranch each one ended its pass. Read at each recording's start.
@@ -6626,7 +6626,7 @@ bool mesh_indirect_convert(VkCommandBuffer cmd, const DrawArgs& d) {
     if (!mesh_ring_slot(n, &off, &start)) return false;
     st_mc[kMcOne].fetch_add(1, std::memory_order_relaxed);
     end_pass(cmd);
-    // (ReLink-R 0.0.12, from HeyListen's vk_draw.cpp: RX_VK_PASS_TIMING times the conversion with its barriers, as one span)
+    // (Timeless Aether 0.0.12, from HeyListen's vk_draw.cpp: RX_VK_PASS_TIMING times the conversion with its barriers, as one span)
     GprofSpan gp(cmd, "meshconv (an indirect mesh draw's arguments -> {count, 1, 1}, with its barriers)");
     thread_local std::vector<VkBufferCopy> regions;
     regions.resize(n);
@@ -6709,7 +6709,7 @@ void mesh_conv_batch(VkCommandBuffer cmd, const mesh_conv::Item* items, size_t n
         mesh_ring_pos.store(mesh_ring_at, std::memory_order_relaxed);
     }
     end_pass(cmd);   // (ended by the game's barrier already)
-    // (ReLink-R 0.0.12, from HeyListen's vk_draw.cpp: RX_VK_PASS_TIMING times the batch with its barriers, as one span)
+    // (Timeless Aether 0.0.12, from HeyListen's vk_draw.cpp: RX_VK_PASS_TIMING times the batch with its barriers, as one span)
     GprofSpan gp(cmd, "meshconv batch (the indirect mesh draws' arguments after a barrier of the game's, with its barriers)");
     full_barrier(cmd, "barrier (before the indirect mesh draws' arguments)");   // (left out: the game's is right before it)
     thread_local std::vector<VkBufferCopy> regions;
@@ -6730,8 +6730,8 @@ void mesh_conv_batch(VkCommandBuffer cmd, const mesh_conv::Item* items, size_t n
 void mesh_conv_stats(int64_t out[7]) {
     for (int i = 0; i < kMcCount; i++) out[i] = st_mc[i].exchange(0, std::memory_order_relaxed);
 }
-// (ReLink-R 0.0.13) Upstream 0.7.9.4's mesh_convert_ahead (RX_VK_INDIRECT_AHEAD) is not taken: it converts the same draws at the
-// same barriers as RX_VK_MESH_CONV=2 above (Longshot 9027e7374 via HeyListen c9603f66, in ReLink-R since 0.0.6), with a ring of
+// (Timeless Aether 0.0.13) Upstream 0.7.9.4's mesh_convert_ahead (RX_VK_INDIRECT_AHEAD) is not taken: it converts the same draws at the
+// same barriers as RX_VK_MESH_CONV=2 above (Longshot 9027e7374 via HeyListen c9603f66, in Timeless Aether since 0.0.6), with a ring of
 // its own layout in the same buffer; both on would convert every such draw twice.
 // (relink) NVN's indirect mesh draws hold (count, first) and Vulkan's (x, y, z): given as they were, every one drew y = first = 0 workgroups,
 // with no error. They are most of the game's vegetation: the forest's trees, ferns and grass (GPU culling writes their counts, so they can only
@@ -7541,7 +7541,7 @@ void tex_of_note(const NvnState& s, const Program& p, const Targets* at, const N
          sb.c_str());
 }
 
-// (ReLink-R 0.0.6, from Longshot 9027e7374) a program that may write buffer memory (a storage buffer, an image, global memory):
+// (Timeless Aether 0.0.6, from Longshot 9027e7374) a program that may write buffer memory (a storage buffer, an image, global memory):
 // RX_VK_MESH_CONV=2's batch counts, read before it, may not be the later draws' once it has run
 static bool program_writes_memory(const Program& p) {
     for (const Stage& st : p.stages) {
@@ -8062,7 +8062,7 @@ void draw(VkCommandBuffer cmd, NvnState& s, const DrawArgs& d) {
         }
     }
     if (peek_prog(p.key)) peek_draw(cmd, p.key);   // (relink: RX_VK_PEEK_PROG)
-    // (ReLink-R 0.0.6, RX_VK_MESH_CONV=2: a draw that may write memory comes before the batch's later draws: their counts are read again)
+    // (Timeless Aether 0.0.6, RX_VK_MESH_CONV=2: a draw that may write memory comes before the batch's later draws: their counts are read again)
     if (mesh_batch_live() && (program_writes_memory(p) || p.fallback)) mesh_batch_drop();
     if (p.fallback && d.mesh && !fallback_record(cmd, p, d)) SKIP_HERE();
     fine_prepass.finish();
@@ -10149,7 +10149,7 @@ void eager_compute_request(const nvn_prog* p) {
 
 void dispatch(VkCommandBuffer cmd, NvnState& s, uint32_t x, uint32_t y, uint32_t z, uint64_t indirect) {
     PROF(PROF_DISPATCH);
-    mesh_batch_drop();   // (ReLink-R 0.0.6, RX_VK_MESH_CONV=2: it may write the counts of the draws after it)
+    mesh_batch_drop();   // (Timeless Aether 0.0.6, RX_VK_MESH_CONV=2: it may write the counts of the draws after it)
     handle_memo_next();
     lod_scene_draw = false;   // (relink: a compute pass is no draw of the scene: sampler_for)
     DispatchClock dclock;
@@ -10486,7 +10486,7 @@ void dispatch(VkCommandBuffer cmd, NvnState& s, uint32_t x, uint32_t y, uint32_t
         // GPU its zeros reach the mirror late, or a write-back lands over them first and the old sums come back: the next
         // frame's are added on top (twice the light). Cleared here right before each, as the sky light's below
         static const bool meter_zero = fast_sync_part("RX_VK_METER_ZERO");
-        if ((p.key == 0x435a0138b9013040ull || p.key == 0x592079442d7129daull) && meter_out_guest)   // (ReLink-R 0.0.15: RX_VK_METER_LOG)
+        if ((p.key == 0x435a0138b9013040ull || p.key == 0x592079442d7129daull) && meter_out_guest)   // (Timeless Aether 0.0.15: RX_VK_METER_LOG)
             memory_meter_dispatched(meter_out_guest, rec_value);
         if (meter_zero && (p.key == 0x435a0138b9013040ull || p.key == 0x592079442d7129daull) && meter_out.buffer && meter_out.size >= 16 &&
             !(meter_out.offset & 3)) {
@@ -10509,7 +10509,7 @@ void dispatch(VkCommandBuffer cmd, NvnState& s, uint32_t x, uint32_t y, uint32_t
         if (!off && !(at & 3) && at + n <= sky_sums.size) {
             vkCmdFillBuffer(cmd, sky_sums.buffer, sky_sums.offset + at, n, 0);
             full_barrier(cmd);
-            static const bool sky_log = getenv("RX_VK_SKY_LOG") != nullptr;   // (ReLink-R 0.0.15: where they are, for their reads)
+            static const bool sky_log = getenv("RX_VK_SKY_LOG") != nullptr;   // (Timeless Aether 0.0.15: where they are, for their reads)
             if (sky_log && sky_sums_guest) memory_sky_note(sky_sums_guest + at, n, rec_value);
         } else if (!off) {
             static std::atomic<int> told{0};

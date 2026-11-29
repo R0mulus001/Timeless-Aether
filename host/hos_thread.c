@@ -29,7 +29,7 @@ struct HosThread {
     char name[48];
     HANDLE handle;
     int started;
-    int serial;   /* (ReLink-R 0.0.5, from Hookshot #2709) one of the frame's serial threads (hos_thread_serial), set with the name */
+    int serial;   /* (Timeless Aether 0.0.5, from Hookshot #2709) one of the frame's serial threads (hos_thread_serial), set with the name */
     /* the kernel side (hos_svc.c): this thread's Horizon handle and the event it blocks on */
     uint32_t kernel_handle;
     HANDLE wake;
@@ -594,7 +594,7 @@ void hos_thread_destroy(HosThread *t) {
 
 static void vc_name_prio(HosThread *t);   /* (below) */
 
-/* (ReLink-R 0.0.5, from Hookshot #2709) The frame's serial threads: OoT's game thread (sead::MainThread, the boot thread's
+/* (Timeless Aether 0.0.5, from Hookshot #2709) The frame's serial threads: OoT's game thread (sead::MainThread, the boot thread's
    MainThread before the game names it) and its Presentation Thread. A frame waits on each in turn, so a wait of theirs
    that ends late ends the frame late: their short waits stay short (sleep_ns's pollers, hos_spin_ns). By name, kept in the
    thread's record when it is named. */
@@ -619,7 +619,7 @@ static int process_threads(void) {
     return n;
 }
 
-/* (ReLink-R 0.0.5, from Hookshot #2709) How long a wait spins before it sleeps (nn_os_sync.c's events, queues and mutexes;
+/* (Timeless Aether 0.0.5, from Hookshot #2709) How long a wait spins before it sleeps (nn_os_sync.c's events, queues and mutexes;
    hos_svc.c's mutexes), in ns, for the calling thread: HOS_SPIN_US (20 us) on the frame's serial threads, HOS_SPIN_OTHER_US
    (5 us, never more than HOS_SPIN_US) on the others where there are more than SHORT_SLEEP_TIMER_THREADS processors. A
    sleeper runs again 6.6-8.4 us after its signal, so 5 us still catches the quick hand-offs; the rest of a 20 us spin
@@ -783,10 +783,10 @@ int64_t hos_now_ns(void) {
 }
 
 static void sleep_ns(int64_t ns);
-/* (ReLink-R 0.0.5) set while the game's own sleep runs (hos_sleep_logged: nn::os::SleepThread and the kernel's), so
+/* (Timeless Aether 0.0.5) set while the game's own sleep runs (hos_sleep_logged: nn::os::SleepThread and the kernel's), so
    sleep_ns tells it from the host's (the frame limiter, audio, timer events), which keep yielding */
 static _Thread_local int guest_sleep;
-/* (ReLink-R 0.0.5, from Hookshot #2263, #2709) How the game's sleeps under a millisecond wait. Windows cannot sleep 20 us:
+/* (Timeless Aether 0.0.5, from Hookshot #2263, #2709) How the game's sleeps under a millisecond wait. Windows cannot sleep 20 us:
    its high-resolution timer wakes ~0.5 ms late, so a short sleep yields until its time, which keeps a processor busy for
    every sleeping thread. OoT's idle job workers sleep 20 us and look at their queues again (~7,600 times a second in
    Hyrule Field). With 6 logical processors or fewer those loops run instead of the threads that make the frame: the
@@ -958,7 +958,7 @@ static void sleep_ns(int64_t ns) {
 
 /* ---- nn::os threads -------------------------------------------------------------------------------------- */
 static HosThread *thread_arg(Ctx *c, uint64_t tt) {
-    /* (ReLink-R 0.0.5, from Hookshot #2708) the calling thread's own ThreadType, the usual case (GetThreadPriority(
+    /* (Timeless Aether 0.0.5, from Hookshot #2708) the calling thread's own ThreadType, the usual case (GetThreadPriority(
        GetCurrentThread()) ~2,400 times a frame in Hyrule): its record, without the scan of every thread under the lock */
     if (tt && cur && cur->guest_tt == tt) return cur;
     HosThread *t = hos_thread_of(tt);
@@ -1047,7 +1047,7 @@ void hos_sleep_logged(int64_t ns, uint64_t lr) {
     if (poll_cap && ns > poll_cap && ns <= 100000) ns = poll_cap;
     static int on = -1;
     if (on < 0) on = getenv("HOS_SLEEP_LOG") != NULL;
-    guest_sleep = 1;   /* (ReLink-R 0.0.5: the game's own sleep, for sleep_ns's choice) */
+    guest_sleep = 1;   /* (Timeless Aether 0.0.5: the game's own sleep, for sleep_ns's choice) */
     if (!on) { hos_sleep_ns(ns); guest_sleep = 0; return; }
     const int64_t t0 = hos_now_ns();
     hos_sleep_ns(ns);
@@ -1666,7 +1666,7 @@ static void vc_release(HosThread *t) {
     ReleaseSRWLockExclusive(&vc_lock);
 }
 /* gives the core to a waiter allowed on it that is better than t (strict) or as good (a yield) */
-/* (ReLink-R 0.0.5, from Longshot #1553 via HeyListen) HOS_VC_YIELD_FAST=0: a yield always takes vc_lock, as before. By
+/* (Timeless Aether 0.0.5, from Longshot #1553 via HeyListen) HOS_VC_YIELD_FAST=0: a yield always takes vc_lock, as before. By
    default a thread that holds a core with nobody queued and no kick pending returns without the lock (the game's polled
    loops yield thousands of times a frame): a waiter that comes later asks for a checkpoint itself (vc_acquire), and a
    kick left over goes through the lock below, which clears it */

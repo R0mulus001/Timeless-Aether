@@ -306,7 +306,7 @@ static DWORD WINAPI pad_main(void *arg) {
         Sleep(4);
     }
 }
-/* (ReLink-R 0.0.14) the SDL controllers open now (host/prompts.c: Auto button prompts) */
+/* (Timeless Aether 0.0.14) the SDL controllers open now (host/prompts.c: Auto button prompts) */
 int hos_sdl_pad_count(void) {
     AcquireSRWLockShared(&state_lock);
     const int n = state_count;

@@ -136,7 +136,7 @@ public partial class MainWindow
         ThemeGroup = ChoiceRow(RowsGame, L("Apparence du lanceur", "Launcher look"),
                   L("Le menu en jeu (Insert ou F1) la suit aussi. Le lanceur change à sa prochaine ouverture.", "The in-game menu (Insert or F1) follows it too. The launcher changes the next time it opens."),
                   "Theme", (0, L("Clair", "Light")), (1, L("Sombre", "Dark")));
-        ((FrameworkElement)((FrameworkElement)ThemeGroup.Parent).Parent).Visibility = Visibility.Collapsed;   // (ReLink-R: one look, its night)
+        ((FrameworkElement)((FrameworkElement)ThemeGroup.Parent).Parent).Visibility = Visibility.Collapsed;   // (Timeless Aether: one look, its night)
         SwitchRow(RowsGame, L("Son", "Sound"), null, out Audio, out _);
         SwitchRow(RowsGame, L("Profil portable", "Handheld profile"),
                   L("Les réglages graphiques du mode portable : plus léger, plus flou.", "The handheld mode's graphics settings: lighter, softer."), out Handheld, out _);

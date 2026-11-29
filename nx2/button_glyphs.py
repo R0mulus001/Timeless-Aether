@@ -962,7 +962,7 @@ def rebuild_cmap(cmap, slot_glyphs, extra=None):
             if missing:
                 raise Unfit(f"U+{missing[0]:04X} is not in External's cmap")
             m.update(slot_glyphs)
-            m.update(extra or {})   # (ReLink-R 0.0.14: code points the font did not have, nx2/keyboard_prompts.py's keys)
+            m.update(extra or {})   # (Timeless Aether 0.0.14: code points the font did not have, nx2/keyboard_prompts.py's keys)
             sub, at = write_cmap4(m, set(slot_glyphs))
             out += b"\0" * (-len(out) % 2)
             slots = {c: len(out) + a for c, a in at.items()}
@@ -1408,7 +1408,7 @@ def make(romfs, out):
             os.remove(path)
         print(f"button prompts: the ocarina's note buttons not made ({type(e).__name__}: {e}): they stay the Switch's",
               file=sys.stderr)
-    # (ReLink-R 0.0.14: the keyboard's keys, nx2/keyboard_prompts.py; without them Keyboard and Auto keep the game's own font)
+    # (Timeless Aether 0.0.14: the keyboard's keys, nx2/keyboard_prompts.py; without them Keyboard and Auto keep the game's own font)
     try:
         import keyboard_prompts
         size, game_size, raised = keyboard_prompts.make(romfs, out, orig, wrap, dictionary)

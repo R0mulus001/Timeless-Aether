@@ -29,10 +29,10 @@
 #include "vk_texture.h"   // (upload_command_buffer)
 #include "vk_gprof.h"      // (RX_VK_PASS_TIMING)
 #include "import_hold.h"
-#include "import_fence.h"   // (ReLink-R 0.0.5, from Hookshot #3043)
+#include "import_fence.h"   // (Timeless Aether 0.0.5, from Hookshot #3043)
 #include "mirror_inherit.h"
 #include "mirror_trim.h"
-#include "msync_diff.h"   // (ReLink-R 0.0.13, from HeyListen 3df13599: the mirror syncs' chunk hashes)
+#include "msync_diff.h"   // (Timeless Aether 0.0.13, from HeyListen 3df13599: the mirror syncs' chunk hashes)
 #ifdef __linux__
 #include <cerrno>
 #include <dlfcn.h>
@@ -95,10 +95,10 @@ struct Pool {
     std::vector<uint64_t> wb_flushing;    // (a bit a page: in this recording's flush, memory_wb_flush_queue: not put off again by it)
     std::vector<uint32_t> wb_flush_words; // (the words of wb_flushing that are not zero)
     uint32_t wb_pending_n = 0;
-    uint32_t mirror_id = 0;   // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF: new at each mirror_make; the diff's page hashes name their mirror)
+    uint32_t mirror_id = 0;   // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF: new at each mirror_make; the diff's page hashes name their mirror)
 };
 uint64_t mem_rec_value = 0, mem_completed = 0;   // (the recording being made, and the GPU's progress)
-void diff_gpu_wrote(uint64_t guest, uint64_t size);   // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF, below: the GPU may write the mirror there)
+void diff_gpu_wrote(uint64_t guest, uint64_t size);   // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF, below: the GPU may write the mirror there)
 
 struct GuestPool {
     uint64_t lo = 0, hi = 0;   // (aligned outwards the same way, so an import covers what the lookup found)
@@ -435,7 +435,7 @@ bool import_pool(uint64_t lo, uint64_t hi, Pool& p) {
     ai.pNext = &im;
     ai.allocationSize = bytes;
     ai.memoryTypeIndex = type;
-    // (ReLink-R 0.0.5, from Hookshot #3043, import_fence.h) the driver's question about the pointer walks the heap from here
+    // (Timeless Aether 0.0.5, from Hookshot #3043, import_fence.h) the driver's question about the pointer walks the heap from here
     // to the end of its run of read-write pages (15-29 ms an import in play, one stalled frame each when something first
     // comes into view): the page after the range ends the run while it is asked. RX_VK_IMPORT_FENCE=0 (or off): as before
     static const bool fence_on = [] {
@@ -788,7 +788,7 @@ std::vector<uint32_t> region_gen(kPages / kRegionPages);
 // (and the generation every page of a region was written at, at least: a large stamp (a storage buffer a dispatch may
 // write, hundreds of MB) marks whole regions, not 512 pages each; it took dispatches 8-150 ms)
 std::vector<uint32_t> region_full(kPages / kRegionPages);
-// (ReLink-R 0.0.15, RX_VK_MSYNC_BLOCKS) a third level: the newest generation of each block of 64 pages (256 KB), raised with
+// (Timeless Aether 0.0.15, RX_VK_MSYNC_BLOCKS) a third level: the newest generation of each block of 64 pages (256 KB), raised with
 // every page and whole region stamped, so it is never below a page's generation in the block. A mirror sync skips a clean
 // block of a dirty 2 MB region instead of reading its 64 page generations: the parallel replay's pre-sync walked 140,000 pages
 // a big command buffer to find 1,500 dirty ones (1.1 ms on the serial lead-in). Every step of the walk for a clean page is
@@ -799,7 +799,7 @@ bool msync_blocks_on() {
     static const bool on = !(getenv("RX_VK_MSYNC_BLOCKS") && atoi(getenv("RX_VK_MSYNC_BLOCKS")) == 0);
     return on;
 }
-/// (ReLink-R 0.0.15) RX_VK_MSYNC_BLOCKS_CHECK=1: a block the summary calls clean is walked all the same and nothing is skipped; any page
+/// (Timeless Aether 0.0.15) RX_VK_MSYNC_BLOCKS_CHECK=1: a block the summary calls clean is walked all the same and nothing is skipped; any page
 /// in it newer than the pool's sync is counted and logged (the first 40): a miss of the summary. The picture is the full walk's
 std::atomic<int64_t> st_blk_checked{0}, st_blk_missed{0};
 bool msync_blocks_check() {
@@ -933,7 +933,7 @@ bool gpu_pages_on() {
 }
 void memory_stamp_gpu(uint64_t guest, uint64_t size) {
     if (!size) return;
-    diff_gpu_wrote(guest, size);   // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF)
+    diff_gpu_wrote(guest, size);   // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF)
     memory_stamp(guest, size);
     if (!gpu_pages_on()) return;
     std::lock_guard lk(gpu_pages_mu);
@@ -1058,7 +1058,7 @@ void memory_meter_take(uint64_t guest, int64_t* n, uint64_t* value) {
     t.n = 0;
 }
 void memory_protect_gpu(uint64_t guest, uint64_t size) {
-    diff_gpu_wrote(guest, size);   // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF: a bare entry's guessed range, whatever RX_VK_PROTECT_BARE)
+    diff_gpu_wrote(guest, size);   // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF: a bare entry's guessed range, whatever RX_VK_PROTECT_BARE)
     if (!size || !protect_bare_on()) return;
     const uint64_t p0 = guest >> kPageShift, p1 = (guest + size - 1) >> kPageShift;
     if (p1 - p0 > 16384) return;   // (64 MB at most: a guess past that is not the GPU's records)
@@ -1223,7 +1223,7 @@ uint64_t cap_buf_size(uint64_t need) {
     while (s < need && s < (16ull << 20)) s <<= 1;
     return s >= need ? s : (need + (1u << 20) - 1) & ~((1ull << 20) - 1);
 }
-// (ReLink-R 0.0.6, from Hookshot #3023) The mirror syncs' pages from the captures go into the mirrors by the write-back diff's
+// (Timeless Aether 0.0.6, from Hookshot #3023) The mirror syncs' pages from the captures go into the mirrors by the write-back diff's
 // compute pass (msync_pass_add), not as copy regions. On unless RX_VK_MSYNC_PASS=0
 bool msync_pass_on() {
     static const bool on = [] {
@@ -2510,7 +2510,7 @@ bool take_capture(std::unique_ptr<Capture> c, uint64_t value, uint64_t completed
                          cap_ms, wait_max_ms);
             }
             st_cut += !done;
-            {   // (ReLink-R 0.0.15, RX_VK_LOG_CUTS=1: each cut wait with the frame log's clock, prof_now, to match one-frame faults to it)
+            {   // (Timeless Aether 0.0.15, RX_VK_LOG_CUTS=1: each cut wait with the frame log's clock, prof_now, to match one-frame faults to it)
                 static const bool log_cuts = getenv("RX_VK_LOG_CUTS") && atoi(getenv("RX_VK_LOG_CUTS")) != 0;
                 static std::atomic<int> told_cuts{0};
                 if (log_cuts && !done && told_cuts++ < 2000)
@@ -3603,12 +3603,12 @@ void append_capture_copy(std::vector<VkBufferCopy>& runs, const VkBufferCopy& ne
     runs.push_back(next);
 }
 
-// ---- (ReLink-R 0.0.13) The mirror syncs' chunk diff (RX_VK_MSYNC_DIFF), after HeyListen 3df13599 (TICK-048) ----
+// ---- (Timeless Aether 0.0.13) The mirror syncs' chunk diff (RX_VK_MSYNC_DIFF), after HeyListen 3df13599 (TICK-048) ----
 // On this owner's laptop (RTX 3080 Laptop, PCIe link measured at 6.7 GB/s) a Market frame's mirror syncs copied ~34 MB of the
 // CPU's pages into the VRAM mirrors: 9.4 ms a frame of upload command buffer time on the GPU (0.0.12's log, 96 % busy), against
 // 1.2 MB in HeyListen. HeyListen found 85 % of such bytes unchanged at 256-byte granularity (the game rewrites its per-frame data
 // with the bytes it held) and copies only the chunks whose hash changed. Its diff hashes the pages of the submit-time captures;
-// ReLink-R copies 96 % of its synced pages live from guest memory (the capture covers the 2D pass's small buffers only), which a
+// Timeless Aether copies 96 % of its synced pages live from guest memory (the capture covers the 2D pass's small buffers only), which a
 // hash taken at the replay cannot describe: the GPU's copy reads guest memory when it runs, later, and the game writes on. So
 // here a live page's changed chunks are copied from a snapshot instead: each chunk is read into a local buffer, hashed there,
 // and written to a host staging block the copy reads. The mirror then holds exactly the bytes the page's hashes describe.
@@ -3716,7 +3716,7 @@ struct DiffStats {
 } dst_;
 
 /// The pages of the pool the CPU wrote since its mirror's sync, copied in (the upload command buffer)
-// (ReLink-R 0.0.14) the pre-sync's counts (memory_presync_stats): the replay thread's alone
+// (Timeless Aether 0.0.14) the pre-sync's counts (memory_presync_stats): the replay thread's alone
 int64_t ps_pools, ps_clean, ps_walked, ps_dirty, ps_dirty_here, ps_clean_ns, ps_dirty_ns;
 void mirror_sync(Pool& p) {
     p.synced_epoch = mirror_epoch;
@@ -3727,7 +3727,7 @@ void mirror_sync(Pool& p) {
     uint64_t run_lo = 0, run_hi = 0;
     static thread_local std::vector<uint64_t> lazy_pages;   // (RX_VK_WB_LAZY: pages put off that the CPU wrote, as pool offsets)
     lazy_pages.clear();
-    // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF: see "the mirror syncs' chunk diff" above)
+    // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF: see "the mirror syncs' chunk diff" above)
     const int dmode = diff_mode();
     const bool d_ok = dmode && p.mirror_id && !par_active.load(std::memory_order_relaxed);
     const uint32_t d_epoch = (uint32_t)mirror_epoch;
@@ -3749,7 +3749,7 @@ void mirror_sync(Pool& p) {
         }
         if (page % kBlockPages == 0 && msync_blocks_on() && load_u32(block_gen[page / kBlockPages]) <= p.synced_gen) {
             if (!msync_blocks_check()) {
-                page += kBlockPages;   // (ReLink-R 0.0.15: a clean block of 64 pages)
+                page += kBlockPages;   // (Timeless Aether 0.0.15: a clean block of 64 pages)
                 continue;
             }
             const uint64_t end = std::min<uint64_t>(page + kBlockPages, (p.hi + 4095) >> kPageShift);
@@ -3768,7 +3768,7 @@ void mirror_sync(Pool& p) {
         const uint32_t pg = page_gen(page);
         const bool dirty = pg > p.synced_gen;
         if (dirty) p.cpu_dirty_epoch = mirror_epoch;
-        ps_walked++, ps_dirty_here += dirty;   // (ReLink-R 0.0.14: memory_presync_stats)
+        ps_walked++, ps_dirty_here += dirty;   // (Timeless Aether 0.0.14: memory_presync_stats)
         if (dirty && gpu_page(page)) {   // (diagnostic: see memory_stamp_gpu)
             st_sync_gpu_pages++;
             gpu_over_by_pool[p.lo]++;
@@ -3823,13 +3823,13 @@ void mirror_sync(Pool& p) {
                         {(uint64_t)e.slot * 4096 + (ga - (page << kPageShift)), ga - p.lo, gb - ga});
                     b->second.last_use = std::max(b->second.last_use, cur_cap_value);
                     (e.gen == cur_cap_gen ? st_sync_cap_pages : st_sync_old_pages)++;
-                    d_void(page);   // (ReLink-R 0.0.13)
+                    d_void(page);   // (Timeless Aether 0.0.13)
                     page++;
                     continue;
                 }
             }
         }
-        // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF) a live page of the CPU's alone: its changed chunks from a snapshot, the rest left out
+        // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF) a live page of the CPU's alone: its changed chunks from a snapshot, the rest left out
         bool measured = false;   // (RX_VK_MSYNC_DIFF=1: hashed for the count, copied live below, its hashes kept)
         if (dirty && d_ok && !lazy_page) {
             const uint64_t ga = page << kPageShift;
@@ -3881,7 +3881,7 @@ void mirror_sync(Pool& p) {
             }
         }
         if (dirty) {
-            if (!measured) d_void(page);   // (ReLink-R 0.0.13: copied live, as it is when the GPU's copy runs)
+            if (!measured) d_void(page);   // (Timeless Aether 0.0.13: copied live, as it is when the GPU's copy runs)
             if (dmode) dst_.live_bytes += 4096;
             st_sync_live_pages++;   // (dirty, not in this submit's capture: guest memory as it is now)
             live_by_pool[p.lo]++;
@@ -3919,7 +3919,7 @@ void mirror_sync(Pool& p) {
         for (const VkBufferCopy& r : rs) st_sync_bytes += (int64_t)r.size, gp.bytes += r.size;
         st_sync_copies += (int64_t)rs.size();
     }
-    for (const auto& [buf, rs] : stage_runs) {   // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF: the changed chunks, from their snapshots)
+    for (const auto& [buf, rs] : stage_runs) {   // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF: the changed chunks, from their snapshots)
         if (msync_pass_on() && msync_pass_add(p, buf, rs)) {
             for (const VkBufferCopy& r : rs) st_sync_bytes += (int64_t)r.size;
             st_sync_copies += (int64_t)rs.size();
@@ -3946,7 +3946,7 @@ void mirror_sync(Pool& p) {
         for (const VkBufferCopy& r : runs) st_sync_bytes += (int64_t)r.size, gp.bytes += r.size;
         st_sync_copies += (int64_t)runs.size();
     }
-    // (ReLink-R 0.0.13) the diffed pages go into the write-back shadow's baseline whole, as their live copies did
+    // (Timeless Aether 0.0.13) the diffed pages go into the write-back shadow's baseline whole, as their live copies did
     if (!diff_whole.empty()) runs.insert(runs.end(), diff_whole.begin(), diff_whole.end());
     // (relink) the write-back diff's shadow as the mirror's baseline, with the submit-time capture off: the pages just copied
     // into the mirror go into the shadow too, so after the GPU's work the two differ exactly where the GPU wrote, and only
@@ -4026,7 +4026,7 @@ void memory_note_gpu_write(uint64_t gpu, uint64_t size) {
         if (!host->gpu_ptr(gpu, &avail) || avail < size) return;
         guest = host->gpu_guest(gpu);
     }
-    diff_gpu_wrote(guest, size);   // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF)
+    diff_gpu_wrote(guest, size);   // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF)
     std::lock_guard lk(pools_mu);
     rb_hazard_locked(guest, guest + size);
 }
@@ -4090,7 +4090,7 @@ bool memory_rb_refresh(VkCommandBuffer up) {
             if (rs[k].srcOffset + rs[k].size == rs[i].srcOffset) rs[k].size += rs[i].size;
             else rs[++k] = rs[i];
         rs.resize(k + 1);
-        for (const VkBufferCopy& r : rs) diff_gpu_wrote(pp->lo + r.dstOffset, r.size);   // (ReLink-R 0.0.13: the mirror written from guest memory)
+        for (const VkBufferCopy& r : rs) diff_gpu_wrote(pp->lo + r.dstOffset, r.size);   // (Timeless Aether 0.0.13: the mirror written from guest memory)
         vkCmdCopyBuffer(up, pp->buffer, pp->mirror, (uint32_t)rs.size(), rs.data());
         gp.items += (int)rs.size();
         for (const VkBufferCopy& r : rs) gp.bytes += r.size;
@@ -4240,7 +4240,7 @@ thread_local BindMemo bind_memo[256];
 
 BufferRef gpu_buffer_bind(uint64_t gpu, uint64_t size, bool written) {
     if (written) texture_gpu_wrote(gpu, size);
-    if (written && size && diff_mode()) {   // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF: every written binding, mirrored or not, in a segment or not)
+    if (written && size && diff_mode()) {   // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF: every written binding, mirrored or not, in a segment or not)
         uint64_t g = gpu, av = 0;
         if (gpu >= (1ull << 40)) g = host->gpu_ptr(gpu, &av) ? host->gpu_guest(gpu) : 0;
         if (g) diff_gpu_wrote(g, size);
@@ -4938,7 +4938,7 @@ void memory_sync_mirrors_before_segments() {
     for (auto& kv : imported) {
         Pool& p = kv.second;
         if (p.mstate != Pool::MIRROR_ON || p.synced_epoch == mirror_epoch) continue;
-        const auto t0 = std::chrono::steady_clock::now();   // (ReLink-R 0.0.14: memory_presync_stats)
+        const auto t0 = std::chrono::steady_clock::now();   // (Timeless Aether 0.0.14: memory_presync_stats)
         ps_dirty_here = 0;
         mirror_sync(p);
         const int64_t ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count();
@@ -5121,7 +5121,7 @@ bool mirror_make(Pool& pool) {
             }
         }
         p->mstate = Pool::MIRROR_ON;
-        {   // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF: hashes recorded for an earlier mirror of these pages do not hold for this one)
+        {   // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF: hashes recorded for an earlier mirror of these pages do not hold for this one)
             static uint32_t ids = 0;
             if (++ids == 0) ++ids;   // (0: no mirror)
             p->mirror_id = ids;
@@ -5504,7 +5504,7 @@ bool wb_sync_flush(Pool& p, const std::vector<uint64_t>& offs) {
     return true;
 }
 
-// ---- (ReLink-R 0.0.6, from Hookshot #3023) The mirror syncs' pages from the captures by a compute pass (RX_VK_MSYNC_PASS) ----
+// ---- (Timeless Aether 0.0.6, from Hookshot #3023) The mirror syncs' pages from the captures by a compute pass (RX_VK_MSYNC_PASS) ----
 // A capture's buffer is host-cached system memory, and a mirror sync copied its pages into the mirror as copy regions, one or a
 // few pages each: about 1,300-2,600 a frame, which the GPU reads over PCIe one after another (Hookshot: 1.13 ms of GPU time a
 // frame). The write-back diff's pass (shaders/wb_diff.comp) is a copy when its shadow is its destination: it reads the source,
@@ -5722,12 +5722,12 @@ void memory_end_submission(VkCommandBuffer cmd) {
                  (long long)(st_sync_old_pages - l_old), (long long)(st_sync_live_pages - l_live), cap_bufs.size(),
                  (long long)st_sync_gpu_pages, (long long)st_sync_gpu_live, (long long)st_prot_kept.load());
             l_cap = st_sync_cap_pages, l_live = st_sync_live_pages, l_old = st_sync_old_pages;
-            if (msync_pass_on()) {   // (ReLink-R 0.0.6, RX_VK_MSYNC_PASS: how its dispatches went)
+            if (msync_pass_on()) {   // (Timeless Aether 0.0.6, RX_VK_MSYNC_PASS: how its dispatches went)
                 logf("vk: mirror syncs' pass (600 submits): %lld dispatches, %lld chunks; %lld syncs as copies (no table room)",
                      (long long)st_msync_dispatches, (long long)st_msync_chunks, (long long)st_msync_fallbacks);
                 st_msync_dispatches = st_msync_chunks = st_msync_fallbacks = 0;
             }
-            if (diff_mode()) {   // (ReLink-R 0.0.13, RX_VK_MSYNC_DIFF: what the chunk diff did, a submit)
+            if (diff_mode()) {   // (Timeless Aether 0.0.13, RX_VK_MSYNC_DIFF: what the chunk diff did, a submit)
                 std::lock_guard dl(diff_mu);
                 const double k = 1.0 / 600, mb = k / 1048576.0;
                 logf("vk: mirror syncs' chunk diff (RX_VK_MSYNC_DIFF=%d, 600 submits, a submit): %.1f live pages hashed, %.1f with "

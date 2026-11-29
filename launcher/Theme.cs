@@ -50,7 +50,7 @@ static class Theme
     /// App.xaml's colours replaced by the dark theme's, before the window is made
     public static void Apply(ResourceDictionary r)
     {
-        // (ReLink-R) one look, ReLink-R's night violet and gold (App.xaml): Project ReLink's light and dark cartridges are not used,
+        // (Timeless Aether) one look, Timeless Aether's night violet and gold (App.xaml): Project ReLink's light and dark cartridges are not used,
         // and its Launcher look row is not shown (Home.cs)
         return;
 #pragma warning disable CS0162

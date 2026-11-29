@@ -553,7 +553,7 @@ std::vector<fs::path> ngx_dirs() {
 #ifdef _WIN32
     if (fs::path e = env_path(L"RX_VK_DLSS_DIR"); !e.empty()) dirs.push_back(e);
     dirs.push_back(game_dir() / L"ngx");
-    if (fs::path l = env_path(L"LOCALAPPDATA"); !l.empty()) {   // (Timeless Aether 0.1.1; a ReLink-R install's folder still looked in)
+    if (fs::path l = env_path(L"LOCALAPPDATA"); !l.empty()) {   // (Timeless Aether 0.1.1; a Timeless Aether install's folder still looked in)
         dirs.push_back(l / L"Timeless Aether" / L"ngx");
         dirs.push_back(l / L"ReLink-R" / L"ngx");
     }

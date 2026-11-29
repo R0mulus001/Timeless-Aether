@@ -1,4 +1,4 @@
-/* (ReLink-R 0.0.5, from Longshot c88f70440 by SadTransGirl, #1814, as HeyListen ported it) The neighbouring map the
+/* (Timeless Aether 0.0.5, from Longshot c88f70440 by SadTransGirl, #1814, as HeyListen ported it) The neighbouring map the
    OptimizeChangeBank thread preloads, kept while the game's choice only flickers: the lifted f_832b9880 hands its choice to
    hos_oot_ocb_pick before it asks for the unit and lets the others go (nx2/oot_patches.py patch_ocb_hold). In Castle Town's
    market Link stands inside the load radius of two neighbouring maps, and the game's preload manager flipped its choice

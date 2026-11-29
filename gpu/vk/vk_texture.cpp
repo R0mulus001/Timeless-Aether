@@ -2170,7 +2170,7 @@ bool upload(Texture& tex, const Ranges* dirty) {
                 if (keytex && y0 == 0 && th == g.th && block_bytes == prompt_tex::kBlocks) {
                     const int r = prompt_tex_apply(blocks);
                     tex.keytex_wait = r < 0;
-                    if (r > 0) tex.keytex_gen = prompt_tex_gen();   // (ReLink-R 0.0.14: Auto's device change uploads it again)
+                    if (r > 0) tex.keytex_gen = prompt_tex_gen();   // (Timeless Aether 0.0.14: Auto's device change uploads it again)
                 }
                 if (ocarina && y0 == 0 && th == g.th && block_bytes == ocarina_tex::kBlocks)
                     tex.keytex_wait = ocarina_tex_apply(blocks) < 0;
@@ -3150,7 +3150,7 @@ void barrier_stats(int64_t* made, int64_t* left_out) {
     *made = st_barriers_made.load(std::memory_order_relaxed), *left_out = st_barriers_left_out.load(std::memory_order_relaxed);
 }
 
-// (ReLink-R 0.0.7) Why the full barriers were recorded: a count by reason (the why of full_barrier, a string literal: counted by its
+// (Timeless Aether 0.0.7) Why the full barriers were recorded: a count by reason (the why of full_barrier, a string literal: counted by its
 // address), logged with the frame counters every 120 presents. The Market recorded 500-580 full barriers a frame on 0.0.6, of which
 // the game's own nvnCommandBufferBarrier were ~125: this says where the rest come from. Off unless RX_VK_BARRIER_WHY=1 or
 // RX_VK_PASS_TIMING is on: one check of a cached flag a barrier when off.
@@ -3212,7 +3212,7 @@ std::string barrier_why_report(int frames) {
 // (vk_work.h counts them), orders nothing the first did not: left out. The game's own barrier (end of a pass), then the next pass's
 // start barrier, then a dispatch's, were two or three in a row. RX_VK_BARRIER_DEDUPE_OFF=1: all recorded, as before.
 void full_barrier(VkCommandBuffer cmd, const char* why) {
-    // (ReLink-R 0.0.14, after HeyListen TICK-057 / sprint 5: a MEASUREMENT, never for play) RX_VK_TEST_BARRIER_DROP=1 leaves out
+    // (Timeless Aether 0.0.14, after HeyListen TICK-057 / sprint 5: a MEASUREMENT, never for play) RX_VK_TEST_BARRIER_DROP=1 leaves out
     // the recordings' pass-start, dispatch and the game's own barriers (not the uploads', the write-backs', the mesh conversions'
     // or a recording's edges); or a mask: 2 pass starts, 4 dispatches, 8 the game's. The picture may be wrong: it bounds what
     // the GPU loses to those drains, which says whether porting HeyListen's RX_VK_BARRIER_TRUST / _DEDUPE_PAR can pay here
@@ -3236,7 +3236,7 @@ void full_barrier(VkCommandBuffer cmd, const char* why) {
         return;
     }
     st_barriers_made.fetch_add(1, std::memory_order_relaxed);
-    if (why_on()) why_count(why);   // (ReLink-R 0.0.7, RX_VK_BARRIER_WHY)
+    if (why_on()) why_count(why);   // (Timeless Aether 0.0.7, RX_VK_BARRIER_WHY)
     GprofSpan gp(cmd, why);   // (RX_VK_PASS_TIMING: what a barrier costs the GPU that has nothing left to wait for)
     VkMemoryBarrier2 b{VK_STRUCTURE_TYPE_MEMORY_BARRIER_2};
     b.srcStageMask = b.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
@@ -3481,7 +3481,7 @@ Texture* texture_touch(Texture* tex, bool for_sampling) {
         tex->upload_gen = gen;
         return tex;
     }
-    if (tex->keytex_gen >= 0 && tex->keytex_gen != prompt_tex_gen() && !tex->gpu_written) {   // (ReLink-R 0.0.14: Auto's
+    if (tex->keytex_gen >= 0 && tex->keytex_gen != prompt_tex_gen() && !tex->gpu_written) {   // (Timeless Aether 0.0.14: Auto's
         tex->checked_epoch = epoch;                                                                  // device changed)
         const uint32_t gen = memory_generation();
         if (upload(*tex, nullptr)) tex->upload_value = rec_value, tex->upload_seg = tl_seg, tex->upload_gen = gen;
