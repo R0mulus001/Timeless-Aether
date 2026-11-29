@@ -25,8 +25,8 @@ and the play profile (addresses and counts made on the development PC).
         zbic.dll; rebuilt on the player's PC when their sources' stamps differ). Python, emsdk, CPM and wgpu-native are not
         in it: make_setup_parts.py --reuse takes their parts from the list.
     python -I scripts/release_parts.py zip <setup list> <out zip> [--parts <folder>] [--add recomplauncher.json]
-        all the list's parts in one zip, as the setup lays them out (ReLink.exe at the top), with the --add files beside it:
-        the release's ProjectReLink-<tag>-Windows-x64.zip, which RecompLauncher installs. --parts: a folder that already holds
+        all the list's parts in one zip, as the setup lays them out (TimelessAether.exe at the top), with the --add files beside it:
+        the release's TimelessAether-<tag>-Windows-x64.zip, which RecompLauncher installs. --parts: a folder that already holds
         some of the parts (checked by size and SHA-256 like the rest)
 
 GitHub's API is read with $GH_TOKEN when it is set. Downloads are retried (GitHub answers 5xx now and then). Progress goes to
@@ -399,7 +399,7 @@ def package(a):
     if os.path.exists(out):
         shutil.rmtree(out)
     shutil.copytree(a.publish, out)
-    copy(a.setup, os.path.join(out, "ReLink-Setup.exe"))   # (the builder's Repair runs it)
+    copy(a.setup, os.path.join(out, "TimelessAether-Setup.exe"))   # (the builder's Repair runs it)
     copy(os.path.join(ROOT, "LICENSE"), os.path.join(out, "LICENSE"))
     copy(os.path.join(ROOT, "NOTICE.md"), os.path.join(out, "NOTICE.md"))   # (the copyright notices)
     tools = os.path.join(out, "tools")
@@ -426,7 +426,7 @@ def package(a):
 
 def full_zip(a):
     """Every part of a setup list in one zip, laid out as the setup installs them (its ReLink folder at the top of the zip), with
-    recomplauncher.json beside ReLink.exe: the release file RecompLauncher installs from"""
+    recomplauncher.json beside TimelessAether.exe: the release file RecompLauncher installs from"""
     names, seen = [], set()
     for w in part_lines(a.list):
         if len(w) != 7:
@@ -507,7 +507,7 @@ def main():
     s.add_argument("--add", action="append", help="a file put at the top of the zip (recomplauncher.json)")
     a = p.parse_args()
     if a.cmd == "previous":
-        a.list_name = a.list_name or ["relink-setup.txt"]
+        a.list_name = a.list_name or ["timeless-aether-setup.txt", "relink-setup.txt"]
     return {"previous": previous, "adopt": adopt, "profile": profile, "cpm": cpm, "llvm-mingw": llvm_mingw, "package": package,
             "zip": full_zip}[a.cmd](a)
 
