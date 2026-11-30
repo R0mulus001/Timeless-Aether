@@ -3190,6 +3190,49 @@ bool tex_pages_any(uint64_t gpu, uint64_t size) {
 }
 void texture_created_of(const nvn_tex* t) { tex_pages_add(t, +1); }
 uint64_t fence();
+// (Timeless Aether 0.1.2, diagnostic) RX_VK_READBACK_SIZE_LOG=1: the CPU's reads of GPU results by size, every 6000 reads: how many,
+// how many with a write-back recorded, how many read before their newest write-back was done on the GPU (an early read: the
+// game finds the result of an earlier frame, or the zeros it wrote after its last read), and how many ranges of that size
+bool readback_size_log_on() {
+    static const bool on = getenv("RX_VK_READBACK_SIZE_LOG") && atoi(getenv("RX_VK_READBACK_SIZE_LOG")) != 0;
+    return on;
+}
+void readback_size_note(uint64_t gpu, uint64_t guest, uint64_t size) {
+    struct Row { int64_t reads = 0, wb = 0, early = 0; std::unordered_set<uint64_t> at; };
+    static std::mutex mu;
+    static std::map<uint64_t, Row> rows;
+    static int64_t total = 0;
+    bool ever = false;
+    const uint64_t v = memory_writeback_value(guest, size, &ever);
+    const bool early = ever && v > completed();
+    const bool meter = memory_is_meter(guest);   // (the exposure meter's own blocks apart from the other ranges of their size)
+    {   // (RX_VK_READBACK_SIZE_LOG=2: every read of a 0x1040 or 0xc0 range, 60000 rows: the frame log's clock, where, the first four
+        // words as the CPU is about to find them, and whether the newest write-back was done)
+        static const bool rows_on = getenv("RX_VK_READBACK_SIZE_LOG") && atoi(getenv("RX_VK_READBACK_SIZE_LOG")) == 2;
+        static std::atomic<int> told{0};
+        if (rows_on && (size == 0x1040 || size == 0xc0) && told++ < 60000) {
+            uint32_t w[4]{};
+            host->gpu_read(gpu, w, 16);
+            logf("vk: rb1040 t=%lld %#llx +%#llx%s: %08x %08x %08x %08x wb %llu done %llu%s", (long long)prof_now(), (unsigned long long)guest,
+                 (unsigned long long)size, meter ? " meter" : "", w[0], w[1], w[2], w[3], (unsigned long long)v,
+                 (unsigned long long)completed(), early ? " EARLY" : "");
+        }
+    }
+    std::lock_guard lk(mu);
+    Row& r = rows[size | (meter ? 1ull << 63 : 0)];
+    r.reads++, r.wb += ever, r.early += early;
+    if (r.at.size() < 64) r.at.insert(guest);
+    if (++total % 6000) return;
+    std::string line = "vk: readbacks by size (6000 reads; reads / with write-back / early / ranges):";
+    for (const auto& [sz, x] : rows) {
+        char b[96];
+        snprintf(b, sizeof b, " %#llx%s: %lld/%lld/%lld/%zu;", (unsigned long long)(sz & ~(1ull << 63)), sz >> 63 ? " (meter)" : "",
+                 (long long)x.reads, (long long)x.wb, (long long)x.early, x.at.size());
+        line += b;
+    }
+    logf("%s", line.c_str());
+    rows.clear();
+}
 void invalidate(uint64_t gpu, uint64_t size) {
     static const bool log_inv = getenv("RX_VK_LOG_INVALIDATE") != nullptr;
     static std::atomic<int> logged{0};
@@ -3383,6 +3426,7 @@ void invalidate(uint64_t gpu, uint64_t size) {
             }
         }
     }
+    if (size && readback_size_log_on()) readback_size_note(gpu, host->gpu_guest(gpu), size);
     if (size) {
         static const bool off = !memory_readback_wait_on();   // (relink: opt-in, RX_VK_READBACK_WAIT=1; vk_internal.h)
         bool ever = false;
@@ -4509,7 +4553,10 @@ void framelog_collect(int slot) {
             exposure_log_dump("white frame");
             probe_dump_all("white frame");
         }
-        if (l.kind == 0 && mean * 2 < last_mean && last_mean > 40) {   // (a picture gone dark for a frame, the HUD on it)
+        // (Timeless Aether 0.1.2, RX_VK_DARK_MIN=<brightness>, 40 as before) the frame before must be at least this bright: dim
+        // interiors (the Treasure-Chest Shop, the Shooting Gallery: 20-32) had their black frames, and none were caught at 40
+        static const uint64_t dark_min = getenv("RX_VK_DARK_MIN") ? (uint64_t)std::max(1, atoi(getenv("RX_VK_DARK_MIN"))) : 40;
+        if (l.kind == 0 && mean * 2 < last_mean && last_mean > dark_min) {   // (a picture gone dark for a frame, the HUD on it)
             static int dark_left = 6;
             if (dark_left > 0) {
                 dark_left--;
