@@ -2249,9 +2249,15 @@ namespace {   // (declared with CapBuf, in this file's anonymous namespace)
 // GPU's), from kLateLearn such waits a page on. With them, RX_VK_LATE_HELPER=1 leaves the wait out for a capture none of whose
 // late pages the write-back changes (its copy is right as taken). See late_helper_mode for what was measured: not kept
 std::mutex late_mask_mu;
-struct LateMask { uint32_t seen = 0; uint64_t blocks = 0; uint32_t skips = 0; };
+struct LateMask { uint32_t seen = 0; uint64_t blocks = 0; uint32_t skips = 0; uint32_t relearned = 0; };
 std::unordered_map<uint32_t, LateMask> late_masks;   // (by page)
-constexpr uint32_t kLateLearn = 6;
+// (Timeless Aether 0.1.2, RX_VK_LATE_LEARN=<waits>, 6 before) how many waits in a row must find a page unchanged by its write-back
+// before it is skipped: a page of interior lighting data was learned "unchanged" in 6 and its later changes reached the GPU stale
+uint32_t late_learn_n() {
+    static const uint32_t n = getenv("RX_VK_LATE_LEARN") ? (uint32_t)std::max(1, atoi(getenv("RX_VK_LATE_LEARN"))) : 6;
+    return n;
+}
+#define kLateLearn late_learn_n()
 // (relink fix) A page learned "unchanged by its write-back" was skipped for the rest of the session, and a skipped page is
 // never waited for again, so nothing could unlearn it: once the game put other GPU-written data there (streamed textures,
 // a reused heap) the captures copied it before its write-back landed (wrong or striped ground after 15-30 min, flicker with
@@ -2286,11 +2292,29 @@ bool late_masks_known(const uint32_t* pages, const std::vector<uint32_t>& late, 
 /// (RX_VK_LATE_SEQ) a late page that kLateLearn waits and more have found unchanged by its write-back (a block the GPU's
 /// programs use and put back as it was): it needs no wait
 bool late_mask_empty(uint32_t page) {
+    // (Timeless Aether 0.1.2, RX_VK_LATE_SKIP_LEARNED=0: a learned page is waited for as any other late page; test switch)
+    static const bool skip = !(getenv("RX_VK_LATE_SKIP_LEARNED") && atoi(getenv("RX_VK_LATE_SKIP_LEARNED")) == 0);
+    if (!skip) return false;
     std::lock_guard ml(late_mask_mu);
     auto it = late_masks.find(page);
     if (it == late_masks.end() || it->second.seen < kLateLearn || it->second.blocks != 0) return false;
     if (const uint32_t k = late_recheck(); k && ++it->second.skips >= k) {   // (waited for again, and learned again)
+        // (Timeless Aether 0.1.2, RX_VK_LATE_RELEARN_MAX=<n>, 3; 0: never, as before) a page learned "unchanged" n times over is late in
+        // nearly every capture: the game's live per-frame data, which its write-back does change between the learning waits (the
+        // interior lights' pages: skipped, the GPU read them before their write-back landed: lamps off, rooms dimmer). It is waited
+        // for from then on, as a page seen changing is
+        static const uint32_t max_n = getenv("RX_VK_LATE_RELEARN_MAX") ? (uint32_t)std::max(0, atoi(getenv("RX_VK_LATE_RELEARN_MAX"))) : 3;
+        const uint32_t relearned = it->second.relearned + 1;
         it->second = LateMask{};
+        it->second.relearned = relearned;
+        if (max_n && relearned >= max_n) {
+            it->second.blocks = ~0ull;   // (as though every block changed: never skipped again, while the game keeps this memory)
+            it->second.seen = 1u << 30;
+            static std::atomic<int> told{0};
+            if (told.fetch_add(1, std::memory_order_relaxed) < 40)
+                logf("vk: late page %#llx learned unchanged %u times: waited for from now on (RX_VK_LATE_RELEARN_MAX)",
+                     (unsigned long long)page << 12, relearned);
+        }
         return false;
     }
     return true;
@@ -2313,7 +2337,19 @@ void late_mask_learn(uint32_t page, const uint8_t* before, const uint8_t* after)
     LateMask& m = late_masks[page];
     for (int b = 0; b < 64; b++)
         if (std::memcmp(before + b * 64, after + b * 64, 64)) m.blocks |= 1ull << b;
-    if (++m.seen == kLateLearn) st_late_learned++;
+    if (++m.seen == kLateLearn) {
+        st_late_learned++;
+        // (Timeless Aether 0.1.2, diagnostic, RX_VK_LOG_LATE_LEARN=<rows>) each page as it is learned: unchanged (skipped from now on)
+        // or changed (waited for), with the guest address, the frame log's clock and how many times it was learned before
+        static const int rows = getenv("RX_VK_LOG_LATE_LEARN") ? atoi(getenv("RX_VK_LOG_LATE_LEARN")) : 0;
+        static std::unordered_map<uint32_t, uint32_t> cycles;
+        static int told;
+        if (rows > 0 && told < rows) {
+            told++;
+            logf("vk: late page %#llx learned %s (blocks %016llx) t=%lld, learned %u times before", (unsigned long long)page << 12,
+                 m.blocks ? "CHANGED" : "unchanged", (unsigned long long)m.blocks, (long long)prof_now(), cycles[page]++);
+        }
+    }
 }
 std::mutex late_mu;
 std::condition_variable late_cv, late_done_cv;
