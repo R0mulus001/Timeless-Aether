@@ -21,6 +21,12 @@ Through them it also includes code from other projects under the GPL (Eden, suyu
 licenses that work with the GPL (Sirit, the Vulkan Memory Allocator, SDL, Opus, stb (stb_dxt among them), ARM's ASTC Encoder (Apache-2.0), zbic, the a64-kit tools, and AMD FidelityFX's FSR library shipped with its license); each
 keeps its copyright notices and license in its files and folders.
 
+Timeless Aether also includes changes taken or adapted from HeyListen (https://github.com/Sacrappy/HeyListen), another
+fork of the same lineage, released under the GPL-3.0-or-later; each such change names its HeyListen commit in its source
+comment and its git commit message (for example HeyListen 8a92446f, the GPU-write records in `gpu/vk/vk_texture.cpp`).
+
+    HeyListen: Copyright (C) 2026 Sacrappy and the HeyListen contributors
+
 The Travel page's list of places (`gpu/vk/oot_tp_places.h`) follows the destination list of the Fast Travel mod
 (https://github.com/afiaka87/oots2-release), released under the MIT License:
 
